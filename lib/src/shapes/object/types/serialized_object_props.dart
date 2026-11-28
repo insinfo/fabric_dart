@@ -12,7 +12,10 @@ typedef SerializedObjectProps = Map<String, dynamic>;
 /// TS: `interface ClipPathProps`.
 typedef ClipPathProps = Map<String, dynamic>;
 
-const List<String> clipPathPropsKeys = <String>['inverted', 'absolutePositioned'];
+const List<String> clipPathPropsKeys = <String>[
+  'inverted',
+  'absolutePositioned'
+];
 
 const List<String> serializedObjectPropsKeys = <String>[
   ...basePropsKeys,

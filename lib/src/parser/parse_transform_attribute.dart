@@ -53,7 +53,8 @@ TMat2D parseTransformAttribute(String attributeValue) {
     TMat2D matrix = iMatrix;
     final matchedParams = <String>[
       for (var i = 0; i <= transformMatch.groupCount; i++)
-        if (transformMatch.group(i) != null && transformMatch.group(i)!.isNotEmpty)
+        if (transformMatch.group(i) != null &&
+            transformMatch.group(i)!.isNotEmpty)
           transformMatch.group(i)!,
     ];
     final operation = matchedParams[1];

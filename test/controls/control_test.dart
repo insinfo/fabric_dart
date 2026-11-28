@@ -88,8 +88,8 @@ void main() {
 
     test('method binding of functions receiving the control', () {
       final contexts = <Control>[];
-      bool actionHandler(Control c, web.Event e, Transform t, double x,
-          double y) {
+      bool actionHandler(
+          Control c, web.Event e, Transform t, double x, double y) {
         contexts.add(c);
         return true;
       }
@@ -114,9 +114,9 @@ void main() {
     test('positionHandler / render overrides from options', () {
       var rendered = false;
       final control = Control({
-        'positionHandler': (Point dim, List<double> m, FabricObject o,
-                Control c) =>
-            Point(1, 2),
+        'positionHandler':
+            (Point dim, List<double> m, FabricObject o, Control c) =>
+                Point(1, 2),
         'render': (web.CanvasRenderingContext2D ctx, double l, double t,
             Map<String, dynamic> s, FabricObject o) {
           rendered = true;

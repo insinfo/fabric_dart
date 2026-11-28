@@ -159,9 +159,7 @@ abstract class StyledText extends FabricObject {
     }
     final Map<Object, Map<int, TextStyleDeclaration>> obj = lineIndex == null
         ? styles
-        : <Object, Map<int, TextStyleDeclaration>>{
-            'line': styles[lineIndex]!
-          };
+        : <Object, Map<int, TextStyleDeclaration>>{'line': styles[lineIndex]!};
     for (final p1 in obj.keys) {
       for (final p2 in obj[p1]!.keys) {
         // ignore: unused_local_variable

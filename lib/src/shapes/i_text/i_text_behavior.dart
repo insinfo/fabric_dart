@@ -279,7 +279,8 @@ abstract class ITextBehavior extends FabricText {
     required double toValue,
     required double duration,
     double? delay,
-    void Function(dynamic value, dynamic valueProgress, dynamic durationProgress)?
+    void Function(
+            dynamic value, dynamic valueProgress, dynamic durationProgress)?
         onComplete,
   }) {
     return anim.animate(<String, dynamic>{
@@ -288,12 +289,13 @@ abstract class ITextBehavior extends FabricText {
       'duration': duration,
       'delay': delay,
       'onComplete': onComplete,
-      'abort': (dynamic value, dynamic valueProgress, dynamic durationProgress) =>
-          canvas == null ||
-          // we do not want to animate a selection, only cursor
-          selectionStart != selectionEnd,
-      'onChange': (dynamic value, dynamic valueProgress,
-          dynamic durationProgress) {
+      'abort':
+          (dynamic value, dynamic valueProgress, dynamic durationProgress) =>
+              canvas == null ||
+              // we do not want to animate a selection, only cursor
+              selectionStart != selectionEnd,
+      'onChange':
+          (dynamic value, dynamic valueProgress, dynamic durationProgress) {
         $currentCursorOpacity = toDouble(value);
         renderCursorOrSelection();
       },
@@ -350,9 +352,8 @@ abstract class ITextBehavior extends FabricText {
   /// Restart tue cursor animation if either is in complete state ( between animations )
   /// or if it never started before
   void restartCursorIfNeeded() {
-    if ([_currentTickState, _currentTickCompleteState].any(
-        (cursorAnimation) =>
-            cursorAnimation == null || cursorAnimation.isDone())) {
+    if ([_currentTickState, _currentTickCompleteState].any((cursorAnimation) =>
+        cursorAnimation == null || cursorAnimation.isDone())) {
       initDelayedCursor();
     }
   }
@@ -464,7 +465,8 @@ abstract class ITextBehavior extends FabricText {
             (direction == -1 || !_test(reNewline, text, selectionStart - 1))
         ? selectionStart - 1
         : selectionStart;
-    while (index > 0 && index < text.length && !_test(_reNonWord, text, index)) {
+    while (
+        index > 0 && index < text.length && !_test(_reNonWord, text, index)) {
       index += direction;
     }
     if (direction == -1 && _test(_reNonWord, text, index)) {

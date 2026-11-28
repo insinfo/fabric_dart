@@ -6,3 +6,8 @@ pubspec.lock
 
 # Fontes de referência (fabric.js original) — somente locais, fora do git
 referencies/
+
+# Saída de build da demo
+web/*.js
+web/*.js.deps
+web/*.js.map

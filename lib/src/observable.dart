@@ -8,7 +8,8 @@
 /// so mutations made by a handler are visible to the emitter, exactly like in
 /// JS) and exposes typed convenience getters for the common keys.
 class FabricEvent {
-  FabricEvent([Map<String, dynamic>? data]) : data = data ?? <String, dynamic>{};
+  FabricEvent([Map<String, dynamic>? data])
+      : data = data ?? <String, dynamic>{};
 
   /// The underlying (shared, mutable) payload.
   final Map<String, dynamic> data;

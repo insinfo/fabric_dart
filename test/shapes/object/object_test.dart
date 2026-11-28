@@ -234,8 +234,7 @@ void main() {
     test('set with object of prop/values', () {
       final cObj = FabricObject({});
       expect(
-          identical(
-              cObj.set({'width': 99, 'height': 88, 'fill': 'red'}), cObj),
+          identical(cObj.set({'width': 99, 'height': 88, 'fill': 'red'}), cObj),
           isTrue);
       expect(cObj.get('fill'), 'red');
       expect(cObj.get('width'), 99);
@@ -418,8 +417,8 @@ void main() {
     });
 
     test('toggle', () {
-      final object = FabricObject(
-          {'left': 100, 'top': 124, 'width': 210, 'height': 66});
+      final object =
+          FabricObject({'left': 100, 'top': 124, 'width': 210, 'height': 66});
       object.set('flipX', false);
       expect(identical(object.toggle('flipX'), object), isTrue);
       expect(object.get('flipX'), isTrue);
@@ -431,8 +430,8 @@ void main() {
     });
 
     test('observable', () {
-      final object = FabricObject(
-          {'left': 10, 'top': 124, 'width': 210, 'height': 66});
+      final object =
+          FabricObject({'left': 10, 'top': 124, 'width': 210, 'height': 66});
       var fooFired = false, barFired = false;
       object.on('foo', (_) => fooFired = true);
       object.on('bar', (_) => barFired = true);
@@ -529,8 +528,8 @@ void main() {
                   {'fill': 'blue', 'width': 0, 'height': 0, 'strokeWidth': 1})
               .isNotVisible(),
           isFalse);
-      expect(FabricObject({'opacity': 0, 'fill': 'blue'}).isNotVisible(),
-          isTrue);
+      expect(
+          FabricObject({'opacity': 0, 'fill': 'blue'}).isNotVisible(), isTrue);
       expect(FabricObject({'fill': 'blue', 'visible': false}).isNotVisible(),
           isTrue);
       expect(
@@ -573,7 +572,8 @@ void main() {
     });
 
     test('hasFill', () {
-      final object = FabricObject({'fill': 'blue', 'width': 100, 'height': 100});
+      final object =
+          FabricObject({'fill': 'blue', 'width': 100, 'height': 100});
       expect(object.hasFill(), isTrue);
       object.fill = '';
       expect(object.hasFill(), isFalse);

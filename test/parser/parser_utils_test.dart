@@ -113,7 +113,8 @@ void main() {
     test('basic transforms', () {
       expect(parseTransformAttribute('translate(10 20)'), [1, 0, 0, 1, 10, 20]);
       expect(parseTransformAttribute('scale(2)'), [2, 0, 0, 2, 0, 0]);
-      expect(parseTransformAttribute('matrix(1,2,3,4,5,6)'), [1, 2, 3, 4, 5, 6]);
+      expect(
+          parseTransformAttribute('matrix(1,2,3,4,5,6)'), [1, 2, 3, 4, 5, 6]);
       expect(parseTransformAttribute(''), [1, 0, 0, 1, 0, 0]);
       expect(parseTransformAttribute('garbage'), [1, 0, 0, 1, 0, 0]);
     });
@@ -199,8 +200,7 @@ void main() {
         'parsed sequences match independently applied operations across numeric spellings',
         () {
       for (var run = 0; run < 1000; run++) {
-        final operations =
-            List.generate(rnd.nextInt(7), (_) => transform());
+        final operations = List.generate(rnd.nextInt(7), (_) => transform());
         final pv = pivot();
         final separator = const [' ', ',', '\t', ',\n'][rnd.nextInt(4)];
         final notation =

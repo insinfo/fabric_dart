@@ -132,8 +132,8 @@ bool _skewObject(
     // so we factor it by the inverse skewing diff to make it seem unchanged to the viewer
     final skewX = target.skewX,
         scaleX = target.scaleX,
-        dimBefore = target
-            .$getTransformedDimensions(<String, dynamic>{'skewY': skewingBefore}),
+        dimBefore = target.$getTransformedDimensions(
+            <String, dynamic>{'skewY': skewingBefore}),
         dimAfter = target.$getTransformedDimensions(),
         compensationFactor = skewX == 0 ? 1 : dimBefore.x / dimAfter.x;
     if (compensationFactor != 1) {

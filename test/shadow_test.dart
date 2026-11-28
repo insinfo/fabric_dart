@@ -42,8 +42,8 @@ void main() {
         'type': 'shadow',
       });
       shadow.includeDefaultValues = false;
-      expect(shadow.toObject(),
-          {'color': 'red', 'offsetX': 10, 'type': 'shadow'});
+      expect(
+          shadow.toObject(), {'color': 'red', 'offsetX': 10, 'type': 'shadow'});
     });
 
     test('constructor', () {

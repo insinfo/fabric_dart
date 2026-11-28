@@ -89,8 +89,11 @@ typedef ControlPositionHandler = Point Function(Point dim, TMat2D finalMatrix,
     FabricObject fabricObject, Control currentControl);
 
 /// [ControlPositionHandler] receiving the control as `this`.
-typedef ControlPositionHandlerWithThis = Point Function(Control control,
-    Point dim, TMat2D finalMatrix, FabricObject fabricObject,
+typedef ControlPositionHandlerWithThis = Point Function(
+    Control control,
+    Point dim,
+    TMat2D finalMatrix,
+    FabricObject fabricObject,
     Control currentControl);
 
 /// TS: `Control['render']` (styleOverride may be undefined).
@@ -423,17 +426,16 @@ class Control {
         break;
       case 'positionHandler':
         if (value is ControlPositionHandlerWithThis) {
-          positionHandler =
-              (dim, finalMatrix, fabricObject, currentControl) =>
-                  value(this, dim, finalMatrix, fabricObject, currentControl);
+          positionHandler = (dim, finalMatrix, fabricObject, currentControl) =>
+              value(this, dim, finalMatrix, fabricObject, currentControl);
         } else {
           positionHandler = value as ControlPositionHandler;
         }
         break;
       case 'render':
         if (value is ControlRendererWithThis) {
-          render = (ctx, left, top, styleOverride, fabricObject) => value(
-              this, ctx, left, top, styleOverride ?? {}, fabricObject);
+          render = (ctx, left, top, styleOverride, fabricObject) =>
+              value(this, ctx, left, top, styleOverride ?? {}, fabricObject);
         } else if (value is ControlRenderFunction) {
           render = value;
         } else {

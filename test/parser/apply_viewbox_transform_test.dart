@@ -6,7 +6,13 @@ import 'package:fabric_dart/src/parser/apply_viewbox_transform.dart';
 import 'package:test/test.dart';
 import 'package:web/web.dart' as web;
 
-import '../support/utils.dart';
+/// Local copy of `test/utils.ts#createSVGElement`.
+web.Element createSVGElement(String tag,
+    [Map<String, Object> attrs = const {}]) {
+  final el = web.document.createElementNS('http://www.w3.org/2000/svg', tag);
+  attrs.forEach((key, value) => el.setAttribute(key, '$value'));
+  return el;
+}
 
 void main() {
   group('applyViewboxTransform()', () {

@@ -1,7 +1,5 @@
 // Port of fabric.js `test/utils.ts`.
 
-import 'dart:js_interop';
-
 import 'package:fabric_dart/src/constants.dart' show VERSION;
 import 'package:fabric_dart/src/event_type_defs.dart';
 import 'package:fabric_dart/src/point.dart';
@@ -13,7 +11,8 @@ import 'package:web/web.dart' as web;
 
 const String SVG_NS = 'http://www.w3.org/2000/svg';
 
-web.Element createSVGElement(String tag, [Map<String, Object> attrs = const {}]) {
+web.Element createSVGElement(String tag,
+    [Map<String, Object> attrs = const {}]) {
   final el = web.document.createElementNS(SVG_NS, tag);
   attrs.forEach((key, value) => el.setAttribute(key, '$value'));
   return el;
@@ -110,11 +109,6 @@ web.MouseEvent createPointerEvent({
       bubbles: true,
     ),
   );
-  if (target != null) {
-    // `target` is read-only on real events; tests that need it dispatch the
-    // event on the element instead. Kept for signature parity.
-    (event as JSObject);
-  }
   return event;
 }
 
@@ -133,10 +127,10 @@ Map<String, dynamic> createLayoutEvent(FabricObject target) {
       target: target,
       action: 'drag',
       corner: 'tl',
-      scaleX: saved.scaleX,
-      scaleY: saved.scaleY,
-      skewX: saved.skewX,
-      skewY: saved.skewY,
+      scaleX: (saved['scaleX'] as num).toDouble(),
+      scaleY: (saved['scaleY'] as num).toDouble(),
+      skewX: (saved['skewX'] as num).toDouble(),
+      skewY: (saved['skewY'] as num).toDouble(),
       offsetX: 0,
       offsetY: 0,
       originX: target.originX,
@@ -150,7 +144,8 @@ Map<String, dynamic> createLayoutEvent(FabricObject target) {
       height: target.height,
       shiftKey: false,
       altKey: false,
-      original: saved,
+      original: TransformOriginal.fromMap(saved,
+          originX: target.originX, originY: target.originY),
       actionPerformed: true,
     ),
   };

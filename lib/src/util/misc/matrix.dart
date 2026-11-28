@@ -143,8 +143,7 @@ TMat2D invertTransform(TMat2D t) {
 /// @param  {TMat2D} b Second transformMatrix
 /// @param  {Boolean} is2x2 flag to multiply matrices as 2x2 matrices
 /// @return {TMat2D} The product of the two transform matrices
-TMat2D multiplyTransformMatrices(TMat2D a, TMat2D b, [bool? is2x2]) =>
-    <double>[
+TMat2D multiplyTransformMatrices(TMat2D a, TMat2D b, [bool? is2x2]) => <double>[
       a[0] * b[0] + a[2] * b[1],
       a[1] * b[0] + a[3] * b[1],
       a[0] * b[2] + a[2] * b[3],

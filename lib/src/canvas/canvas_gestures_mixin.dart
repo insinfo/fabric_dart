@@ -65,9 +65,8 @@ extension CanvasGestures on Canvas {
   /// @param {Event} e Event object by Event.js
   /// @param {Event} self Event proxy object by Event.js
   void $$onTransformGesture(web.Event e, Object? self) {
-    final touches = e.isA<web.TouchEvent>()
-        ? (e as web.TouchEvent).touches.length
-        : null;
+    final touches =
+        e.isA<web.TouchEvent>() ? (e as web.TouchEvent).touches.length : null;
     if (isDrawingMode ||
         touches == null ||
         touches != 2 ||

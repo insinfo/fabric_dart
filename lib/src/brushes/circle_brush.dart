@@ -13,7 +13,7 @@ import '../shadow.dart';
 import '../shapes/circle.dart';
 import '../shapes/group.dart';
 import '../shapes/object/fabric_object.dart';
-import '../util/internals/get_random_int.dart' show mathRandom;
+import '../util/internals/get_random_int.dart' show getRandomInt;
 import 'base_brush.dart';
 import 'typedefs.dart';
 
@@ -123,10 +123,8 @@ class CircleBrush extends BaseBrush {
     final pointerPoint = CircleBrushPoint(
       x: pointer.x,
       y: pointer.y,
-      radius: _getRandomInt(math.max(0, width - 20), width + 20) / 2,
-      fill: Color(color)
-          .setAlpha(_getRandomInt(0, 100) / 100)
-          .toRgba(),
+      radius: getRandomInt(math.max(0, width - 20), width + 20) / 2,
+      fill: Color(color).setAlpha(getRandomInt(0, 100) / 100).toRgba(),
     );
 
     points.add(pointerPoint);
@@ -134,10 +132,3 @@ class CircleBrush extends BaseBrush {
     return pointerPoint;
   }
 }
-
-/// TS `getRandomInt(min, max)` called with non integer bounds (JS numbers).
-/// PORT NOTE: `util/internals/get_random_int.dart` only accepts `int`; this
-/// local variant keeps the JS semantics (`Math.floor(Math.random() *
-/// (max - min + 1)) + min`) and the same replaceable `mathRandom` source.
-double _getRandomInt(num min, num max) =>
-    (mathRandom() * (max - min + 1)).floorToDouble() + min;

@@ -10,7 +10,8 @@ import 'package:web/web.dart' as web;
 import '../support/matchers.dart';
 import 'shape_test_utils.dart';
 
-final Map<String, dynamic> REFERENCE_PATH_OBJECT = createReferenceObject('Path', {
+final Map<String, dynamic> REFERENCE_PATH_OBJECT =
+    createReferenceObject('Path', {
   'left': 200,
   'top': 200,
   'width': 200,
@@ -182,7 +183,8 @@ void main() {
     });
 
     test('toDatalessObject', () {
-      expect(makePathObject().toDatalessObject(), equals(REFERENCE_PATH_OBJECT));
+      expect(
+          makePathObject().toDatalessObject(), equals(REFERENCE_PATH_OBJECT));
     });
 
     test('toDatalessObject with sourcePath', () {
@@ -191,7 +193,10 @@ void main() {
       path.sourcePath = src;
       expect(
         path.toDatalessObject(),
-        equals({...omit(REFERENCE_PATH_OBJECT, ['path']), 'sourcePath': src}),
+        equals({
+          ...omit(REFERENCE_PATH_OBJECT, ['path']),
+          'sourcePath': src
+        }),
       );
     });
 
@@ -247,8 +252,8 @@ void main() {
     });
 
     test('multiple sequences in path commands', () async {
-      final obj =
-          await Path.fromElement(getPathElement('M100 100 l 200 200 300 300 400 -50 z'));
+      final obj = await Path.fromElement(
+          getPathElement('M100 100 l 200 200 300 300 400 -50 z'));
       expect(obj.path[0], equals(['M', 100, 100]));
       expect(obj.path[1], equals(['L', 300, 300]));
       expect(obj.path[2], equals(['L', 600, 600]));
@@ -256,8 +261,10 @@ void main() {
 
       final obj2 = await Path.fromElement(getPathElement(
           'c 0,-53.25604 43.17254,-96.42858 96.42857,-96.42857 53.25603,0 96.42857,43.17254 96.42857,96.42857'));
-      expect(obj2.path[0],
-          equals(['C', 0, -53.25604, 43.17254, -96.42858, 96.42857, -96.42857]));
+      expect(
+          obj2.path[0],
+          equals(
+              ['C', 0, -53.25604, 43.17254, -96.42858, 96.42857, -96.42857]));
       expect(
           obj2.path[1],
           equals([
@@ -283,8 +290,8 @@ void main() {
     });
 
     test('multiple M/m commands converted all as M commands', () async {
-      final obj = await Path.fromElement(
-          getPathElement('M100 100 M 200 200 M150 50 m 300 300 m 400 -50 m 50 100'));
+      final obj = await Path.fromElement(getPathElement(
+          'M100 100 M 200 200 M150 50 m 300 300 m 400 -50 m 50 100'));
       expect(obj.path[0], equals(['M', 100, 100]));
       expect(obj.path[1], equals(['M', 200, 200]));
       expect(obj.path[2], equals(['M', 150, 50]));

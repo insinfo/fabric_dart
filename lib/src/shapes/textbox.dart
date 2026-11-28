@@ -475,8 +475,9 @@ class Textbox extends IText {
       }
       line = <String>[...line, ...word];
 
-      infixWidth =
-          splitByGrapheme ? 0 : $measureWord(<String>[infix], lineIndex, offset);
+      infixWidth = splitByGrapheme
+          ? 0
+          : $measureWord(<String>[infix], lineIndex, offset);
       offset++;
       lineJustStarted = false;
     }
@@ -553,10 +554,8 @@ class Textbox extends IText {
     final styleMap = $styleMap;
     if (styleMap != null) {
       for (final propNumber in sortedIntKeys(styleMap)) {
-        if (propNumber >= 0 &&
-            propNumber < $textLines.length &&
-            // JS: `!!this._textLines[i]` (an array is always truthy)
-            true) {
+        // JS: `if (this._textLines[propNumber])` (an array is always truthy)
+        if (propNumber >= 0 && propNumber < $textLines.length) {
           final lineIndex = styleMap[propNumber]!.line;
           linesToKeep[lineIndex] = true;
         }

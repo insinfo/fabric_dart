@@ -19,32 +19,32 @@ double _fixed2(double v) => double.parse(v.toStringAsFixed(2));
 void main() {
   group('ObjectGeometry', () {
     test('intersectsWithRectangle without zoom', () {
-      final cObj = FabricObject(
-          {'left': 100, 'top': 100, 'width': 100, 'height': 100});
+      final cObj =
+          FabricObject({'left': 100, 'top': 100, 'width': 100, 'height': 100});
       cObj.setCoords();
       expect(cObj.intersectsWithRect(Point(110, 100), Point(210, 200)), isTrue);
       expect(cObj.intersectsWithRect(Point(0, 0), Point(10, 10)), isFalse);
     });
 
     test('intersectsWithObject', () {
-      final cObj = FabricObject(
-          {'left': 100, 'top': 100, 'width': 100, 'height': 100})
-        ..setCoords();
-      final cObj2 = FabricObject(
-          {'left': -50, 'top': -50, 'width': 200, 'height': 200})
-        ..setCoords();
+      final cObj =
+          FabricObject({'left': 100, 'top': 100, 'width': 100, 'height': 100})
+            ..setCoords();
+      final cObj2 =
+          FabricObject({'left': -50, 'top': -50, 'width': 200, 'height': 200})
+            ..setCoords();
       expect(cObj.intersectsWithObject(cObj2), isTrue);
       expect(cObj2.intersectsWithObject(cObj), isTrue);
 
-      final cObj3 = FabricObject(
-          {'left': 399, 'top': 356, 'width': 13, 'height': 33})
-        ..setCoords();
+      final cObj3 =
+          FabricObject({'left': 399, 'top': 356, 'width': 13, 'height': 33})
+            ..setCoords();
       expect(cObj.intersectsWithObject(cObj3), isFalse);
       expect(cObj3.intersectsWithObject(cObj), isFalse);
 
-      final cObj4 = FabricObject(
-          {'left': 100, 'top': 100, 'width': 200, 'height': 200})
-        ..setCoords();
+      final cObj4 =
+          FabricObject({'left': 100, 'top': 100, 'width': 200, 'height': 200})
+            ..setCoords();
       expect(cObj4.intersectsWithObject(cObj), isTrue);
       expect(cObj.intersectsWithObject(cObj4), isTrue);
     });
@@ -53,8 +53,8 @@ void main() {
       final cObj =
           FabricObject({'left': 25, 'top': 25, 'width': 10, 'height': 10})
             ..setCoords();
-      expect(cObj.isContainedWithinRect(Point(10, 10), Point(100, 100)),
-          isTrue);
+      expect(
+          cObj.isContainedWithinRect(Point(10, 10), Point(100, 100)), isTrue);
       expect(cObj.isContainedWithinRect(Point(10, 10), Point(25, 25)), isFalse);
       expect(cObj.isContainedWithinRect(Point(100, 100), Point(110, 110)),
           isFalse);
@@ -135,8 +135,8 @@ void main() {
       object1.setCoords();
       expect(object1.isContainedWithinObject(object), isFalse);
 
-      final rect1 =
-          Rect({'width': 50, 'height': 50, 'left': 50, 'top': 50})..setCoords();
+      final rect1 = Rect({'width': 50, 'height': 50, 'left': 50, 'top': 50})
+        ..setCoords();
       final rect2 = Rect(
           {'width': 100, 'height': 100, 'left': 100, 'top': 0, 'angle': 45})
         ..setCoords();
@@ -316,16 +316,14 @@ void main() {
     });
 
     test('scaleToWidth on rotated object', () {
-      final obj =
-          FabricObject({'height': 100, 'width': 100, 'strokeWidth': 0});
+      final obj = FabricObject({'height': 100, 'width': 100, 'strokeWidth': 0});
       obj.rotate(45);
       obj.scaleToWidth(200);
       expect(obj.getBoundingRect().width.round(), 200);
     });
 
     test('scaleToHeight on rotated object', () {
-      final obj =
-          FabricObject({'height': 100, 'width': 100, 'strokeWidth': 0});
+      final obj = FabricObject({'height': 100, 'width': 100, 'strokeWidth': 0});
       obj.rotate(45);
       obj.scaleToHeight(300);
       expect(obj.getBoundingRect().height.round(), 300);

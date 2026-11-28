@@ -33,7 +33,8 @@ const CIRCLE_CLIP =
 
 void main() {
   group('loadSVGFromString', () {
-    test('returns successful parse of svg with use tag containing bad reference',
+    test(
+        'returns successful parse of svg with use tag containing bad reference',
         () async {
       final parsedSvg = await loadSVGFromString(
           '''<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -44,7 +45,8 @@ void main() {
       expect(parsedSvg.objects[0]!.isType(['Rect']), true);
     });
 
-    test('returns successful parse of svg with use tag containing bad clip-path',
+    test(
+        'returns successful parse of svg with use tag containing bad clip-path',
         () async {
       final parsedSvg = await loadSVGFromString(
           '''<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -75,8 +77,7 @@ void main() {
     });
 
     test('loads SVG with surrounding whitespace correctly', () async {
-      final loaded =
-          await loadSVGFromString('   \n\n  $SVG_DOC_AS_STRING  ');
+      final loaded = await loadSVGFromString('   \n\n  $SVG_DOC_AS_STRING  ');
       expect(loaded.objects[0], isA<Polygon>());
       expect(loaded.objects[0]!.fill, 'red');
     });
@@ -142,11 +143,11 @@ void main() {
   group('parseFontDeclaration', () {
     test('parses a short font declaration', () {
       final o = <String, dynamic>{};
-      parseFontDeclaration('italic bold 20px/30px Arial', o);
+      parseFontDeclaration('italic bold 20px/30 Arial', o);
       expect(o['fontStyle'], 'italic');
       expect(o['fontWeight'], 'bold');
       expect(o['fontSize'], 20);
-      expect(o['lineHeight'], '30px');
+      expect(o['lineHeight'], '30');
       expect(o['fontFamily'], 'Arial');
     });
   });

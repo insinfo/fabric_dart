@@ -10,6 +10,8 @@
 //   bags -> `Map<String, dynamic>` (same keys as TS).
 // * `ColorStop` is an object literal type -> class.
 
+import '../common_methods.dart' show toDouble;
+
 /// TS: `'pixels' | 'percentage'`
 typedef GradientUnits = String;
 
@@ -29,7 +31,7 @@ class ColorStop {
     final map = stop as Map;
     return ColorStop(
       color: map['color'].toString(),
-      offset: (map['offset'] as num).toDouble(),
+      offset: toDouble(map['offset']),
     );
   }
 

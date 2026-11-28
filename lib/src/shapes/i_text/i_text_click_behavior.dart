@@ -196,8 +196,7 @@ abstract class ITextClickBehavior extends ITextKeyBehavior {
         height += getHeightOfLine(i);
         lineIndex = i;
         if (i > 0) {
-          charIndex +=
-              $textLines[i - 1].length + missingNewlineOffset(i - 1);
+          charIndex += $textLines[i - 1].length + missingNewlineOffset(i - 1);
         }
       } else {
         break;

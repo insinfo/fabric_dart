@@ -74,12 +74,11 @@ TransformActionHandler factoryPolyActionHandler(
         anchorPointInParentPlane = anchorPoint
             .subtract(poly.pathOffset)
             .transform(poly.calcOwnMatrix()),
-        actionPerformed = fn(
-            eventData, Transform.from(transform)..pointIndex = pointIndex, x, y);
+        actionPerformed = fn(eventData,
+            Transform.from(transform)..pointIndex = pointIndex, x, y);
 
-    final newAnchorPointInParentPlane = anchorPoint
-        .subtract(poly.pathOffset)
-        .transform(poly.calcOwnMatrix());
+    final newAnchorPointInParentPlane =
+        anchorPoint.subtract(poly.pathOffset).transform(poly.calcOwnMatrix());
 
     final diff = newAnchorPointInParentPlane.subtract(anchorPointInParentPlane);
     poly.left -= diff.x;

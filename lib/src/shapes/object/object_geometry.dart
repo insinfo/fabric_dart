@@ -318,7 +318,8 @@ class ObjectGeometry extends CommonMethods {
   /// @param {TOriginX} [originX] Horizontal origin: 'left', 'center' or 'right'
   /// @param {TOriginY} [originY] Vertical origin: 'top', 'center' or 'bottom'
   void setRelativeXY(Point point, [Object? originX, Object? originY]) {
-    setPositionByOrigin(point, originX ?? this.originX, originY ?? this.originY);
+    setPositionByOrigin(
+        point, originX ?? this.originX, originY ?? this.originY);
   }
 
   /// @deprecated intermidiate method to be removed, do not use

@@ -121,7 +121,8 @@ const Map<String, String> pathSnapshots = {
     "y": 500,
   },
 ]''',
-  r'''Path Utils > makePathSimpler > can parse paths that return NaN segments 1''': r'''
+  r'''Path Utils > makePathSimpler > can parse paths that return NaN segments 1''':
+      r'''
 [
   [
     "M",

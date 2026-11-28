@@ -218,8 +218,8 @@ abstract class ITextKeyBehavior extends ITextBehavior {
       'compositionstart': _onCompositionStartJs,
       'compositionupdate': _onCompositionUpdateJs,
       'compositionend': _onCompositionEndJs,
-    }.forEach((eventName, handler) =>
-        textarea.addEventListener(eventName, handler));
+    }.forEach(
+        (eventName, handler) => textarea.addEventListener(eventName, handler));
     hiddenTextarea = textarea;
   }
 

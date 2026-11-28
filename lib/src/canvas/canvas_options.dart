@@ -21,7 +21,6 @@ final Map<String, dynamic> canvasDefaults = <String, dynamic>{
   'centeredRotation': false,
   'centeredKey': 'altKey',
   'altActionKey': 'shiftKey',
-
   'selection': true,
   'selectionKey': 'shiftKey',
   'selectionColor': 'rgba(100, 100, 255, 0.3)',
@@ -29,22 +28,18 @@ final Map<String, dynamic> canvasDefaults = <String, dynamic>{
   'selectionBorderColor': 'rgba(255, 255, 255, 0.3)',
   'selectionLineWidth': 1.0,
   'selectionFullyContained': false,
-
   'hoverCursor': 'move',
   'moveCursor': 'move',
   'defaultCursor': 'default',
   'freeDrawingCursor': 'crosshair',
   'notAllowedCursor': 'not-allowed',
-
   'perPixelTargetFind': false,
   'targetFindTolerance': 0,
   'skipTargetFind': false,
-
   'stopContextMenu': true,
   'fireRightClick': true,
   'fireMiddleClick': true,
   'enablePointerEvents': false,
-
   'containerClass': 'canvas-container',
   'preserveObjectStacking': true,
 };

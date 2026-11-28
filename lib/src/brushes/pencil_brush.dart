@@ -52,7 +52,8 @@ class PencilBrush extends BaseBrush {
     return super.needsFullRender() || $hasStraightLine;
   }
 
-  static Point drawSegment(web.CanvasRenderingContext2D ctx, Point p1, Point p2) {
+  static Point drawSegment(
+      web.CanvasRenderingContext2D ctx, Point p1, Point p2) {
     final midPoint = p1.midPointFrom(p2);
     ctx.quadraticCurveTo(p1.x, p1.y, midPoint.x, midPoint.y);
     return midPoint;

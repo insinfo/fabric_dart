@@ -21,8 +21,7 @@ class AnimationRegistry with ListMixin<AnimationContext> {
   AnimationContext operator [](int index) => _items[index];
 
   @override
-  void operator []=(int index, AnimationContext value) =>
-      _items[index] = value;
+  void operator []=(int index, AnimationContext value) => _items[index] = value;
 
   @override
   void add(AnimationContext element) => _items.add(element);
@@ -80,8 +79,9 @@ class AnimationRegistry with ListMixin<AnimationContext> {
     if (target == null) {
       return [];
     }
-    final animations =
-        _items.where((animation) => identical(animation.target, target)).toList();
+    final animations = _items
+        .where((animation) => identical(animation.target, target))
+        .toList();
     for (final animation in animations) {
       animation.abort();
     }

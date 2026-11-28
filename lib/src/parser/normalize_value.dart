@@ -93,9 +93,8 @@ Object? normalizeValue(
     if (isArray) {
       // TS: `value.map(parseUnit)` -> the index is passed as `fontSize`.
       var i = 0;
-      parsed = value
-          .map((v) => parseUnit(jsToString(v), (i++).toDouble()))
-          .toList();
+      parsed =
+          value.map((v) => parseUnit(jsToString(v), (i++).toDouble())).toList();
     } else {
       parsed = parseUnit(jsToString(value), fontSize ?? DEFAULT_SVG_FONT_SIZE);
     }

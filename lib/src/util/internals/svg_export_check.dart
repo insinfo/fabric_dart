@@ -3,7 +3,7 @@
 import 'js_compat.dart';
 
 final RegExp _unsafeSvgStyleValueRegex = RegExp(
-  r'[\u0000-\u001F\u007F;<>\]|\/\*|\*\/|url\s*\(|expression\s*\(|(?:java|vb)script\s*:|data\s*:|@import\b',
+  r'[\u0000-\u001F\u007F;<>\\]|\/\*|\*\/|url\s*\(|expression\s*\(|(?:java|vb)script\s*:|data\s*:|@import\b',
   caseSensitive: false,
   unicode: true,
 );

@@ -13,13 +13,13 @@ import 'package:fabric_dart/fabric_dart.dart';
 
 void main() {
   final canvas = Canvas('c');
-  canvas.add(Rect({
+  canvas.add([Rect({
     'left': 100,
     'top': 100,
     'width': 120,
     'height': 80,
     'fill': 'tomato',
-  }));
+  })]);
 }
 ```
 

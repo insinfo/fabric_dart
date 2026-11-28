@@ -46,8 +46,7 @@ mixin FabricObjectSVGExportMixin on InteractiveFabricObject {
   }
 
   @override
-  bool hasProperty(String key) =>
-      key == 'clipPathId' || super.hasProperty(key);
+  bool hasProperty(String key) => key == 'clipPathId' || super.hasProperty(key);
 
   /// Returns styles-string for svg-export
   /// @param {Boolean} skipShadow a boolean to skip shadow filter output
@@ -233,9 +232,7 @@ mixin FabricObjectSVGExportMixin on InteractiveFabricObject {
   }
 
   String addPaintOrder() {
-    return paintFirst == FILL
-        ? ''
-        : ' paint-order="${escapeXml(paintFirst)}" ';
+    return paintFirst == FILL ? '' : ' paint-order="${escapeXml(paintFirst)}" ';
   }
 }
 

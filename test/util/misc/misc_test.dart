@@ -106,7 +106,8 @@ void main() {
 
   group('svgParsing', () {
     test('getSvgAttributes', () {
-      expect(getSvgAttributes(''), ['instantiated_by_use', 'style', 'id', 'class']);
+      expect(getSvgAttributes(''),
+          ['instantiated_by_use', 'style', 'id', 'class']);
       expect(getSvgAttributes('stop'), [
         'instantiated_by_use',
         'style',
@@ -146,10 +147,11 @@ void main() {
       expect(colorPropToSVG('fill', null), 'fill: none; ');
       expect(colorPropToSVG('stroke', 'red', false), 'stroke="rgb(255,0,0)" ');
       expect(
-          createSVGRect('red', TBBox(left: 1, top: 2, width: 3, height: 4.123456)),
-          '<rect fill="rgb(255,0,0)" x="1" y="2" width="3" height="4.1235"></rect>');
-      expect(matrixToSVG([1, 0, 0, 1, 10.123456, 0]),
-          'matrix(1 0 0 1 10.1235 0)');
+          createSVGRect(
+              'red', TBBox(left: 1, top: 2, width: 3, height: 4.123456)),
+          '<rect fill="rgb(255,0,0)"  x="1" y="2" width="3" height="4.1235"></rect>');
+      expect(
+          matrixToSVG([1, 0, 0, 1, 10.123456, 0]), 'matrix(1 0 0 1 10.1235 0)');
     });
   });
 
@@ -378,8 +380,8 @@ void main() {
           skewY: 0,
         ),
       );
-      final bbox =
-          makeBoundingBoxFromPoints(projections.map((p) => p.projectedPoint).toList());
+      final bbox = makeBoundingBoxFromPoints(
+          projections.map((p) => p.projectedPoint).toList());
       expect(bbox.left, closeTo(-1, 1e-9));
       expect(bbox.top, closeTo(-1, 1e-9));
       expect(bbox.width, closeTo(12, 1e-9));

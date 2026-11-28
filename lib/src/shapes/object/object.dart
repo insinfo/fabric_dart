@@ -99,8 +99,8 @@ class ObjectToCanvasElementOptions {
         withoutTransform: map['withoutTransform'] as bool?,
         withoutShadow: map['withoutShadow'] as bool?,
         viewportTransform: map['viewportTransform'] as bool?,
-        canvasProvider:
-            map['canvasProvider'] as StaticCanvas Function(web.HTMLCanvasElement el)?,
+        canvasProvider: map['canvasProvider'] as StaticCanvas Function(
+            web.HTMLCanvasElement el)?,
         quality: toDoubleOrNull(map['quality']),
       );
 
@@ -436,7 +436,7 @@ class BaseFabricObject extends ObjectGeometry {
       case 'objectCaching':
         return objectCaching;
       case 'clipPath':
-        return clipPath;
+        return clipPath ?? extraProperties['clipPath'];
       case 'inverted':
         return inverted;
       case 'absolutePositioned':
@@ -531,7 +531,17 @@ class BaseFabricObject extends ObjectGeometry {
         objectCaching = value == true;
         break;
       case 'clipPath':
-        clipPath = value as FabricObject?;
+        // PORT NOTE: during SVG parsing fabric temporarily stores the raw
+        // `url(#id)` string in `clipPath` (ElementsParser resolves it later).
+        // The typed field can't hold a String, so it is parked in
+        // extraProperties and returned by getProperty('clipPath').
+        if (value is FabricObject?) {
+          extraProperties.remove('clipPath');
+          clipPath = value;
+        } else {
+          clipPath = null;
+          extraProperties['clipPath'] = value;
+        }
         break;
       case 'inverted':
         inverted = value == true;
@@ -755,8 +765,9 @@ class BaseFabricObject extends ObjectGeometry {
   /// @param {CanvasRenderingContext2D} ctx Context
   void transform(web.CanvasRenderingContext2D ctx) {
     final canvas = this.canvas;
-    final needFullTransform = (group != null && group!.$transformDone != true) ||
-        (group != null && canvas is Canvas && ctx == canvas.contextTop);
+    final needFullTransform =
+        (group != null && group!.$transformDone != true) ||
+            (group != null && canvas is Canvas && ctx == canvas.contextTop);
     final m = calcTransformMatrix(!needFullTransform);
     ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
   }
@@ -848,8 +859,7 @@ class BaseFabricObject extends ObjectGeometry {
     // but a non dirty child does not make the parent not dirty.
     // the parent could be dirty for some other reason.
     if (parent != null &&
-        (dirty ||
-            (isChanged && constructorStateProperties.contains(key)))) {
+        (dirty || (isChanged && constructorStateProperties.contains(key)))) {
       parent!.$set('dirty', true);
     }
 
@@ -1736,8 +1746,8 @@ class BaseFabricObject extends ObjectGeometry {
       'startValue': startValue ?? readPath(),
       'endValue': endValue,
       'abort': abort,
-      'onChange': (Object? value, double valueProgress,
-          double durationProgress) {
+      'onChange':
+          (Object? value, double valueProgress, double durationProgress) {
         Object? deep = this;
         for (var index = 0; index < path.length; index++) {
           if (index == path.length - 1) {
@@ -1750,8 +1760,8 @@ class BaseFabricObject extends ObjectGeometry {
               onChange, <Object?>[value, valueProgress, durationProgress]);
         }
       },
-      'onComplete': (Object? value, double valueProgress,
-          double durationProgress) {
+      'onComplete':
+          (Object? value, double valueProgress, double durationProgress) {
         setCoords();
         if (onComplete != null) {
           Function.apply(

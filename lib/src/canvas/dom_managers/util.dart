@@ -7,24 +7,13 @@ import 'package:web/web.dart' as web;
 
 import '../../constants.dart';
 import '../../typedefs.dart';
+import '../../util/internals/js_compat.dart';
 import '../../util/dom_misc.dart';
-
-/// Converts a number to string the way JS `Number.prototype.toString` does
-/// (`300` and not `300.0`).
-String _jsNumberToString(num value) {
-  if (value is int) return value.toString();
-  if (value.isFinite && value == value.truncateToDouble()) {
-    return value.toInt().toString();
-  }
-  return value.toString();
-}
 
 /// JS `parseInt(value, 10) || 0`.
 double _parseIntOr0(String? value) {
-  if (value == null) return 0;
-  final match = RegExp(r'^\s*([-+]?\d+)').firstMatch(value);
-  if (match == null) return 0;
-  return (int.tryParse(match.group(1)!) ?? 0).toDouble();
+  final parsed = jsParseInt(value, 10);
+  return parsed.isNaN ? 0 : parsed;
 }
 
 void setCanvasDimensions(
@@ -38,8 +27,8 @@ void setCanvasDimensions(
   el.width = width.isFinite ? width.toInt() : 0;
   el.height = height.isFinite ? height.toInt() : 0;
   if (retinaScaling > 1) {
-    el.setAttribute('width', _jsNumberToString(width * retinaScaling));
-    el.setAttribute('height', _jsNumberToString(height * retinaScaling));
+    el.setAttribute('width', jsNumberToString(width * retinaScaling));
+    el.setAttribute('height', jsNumberToString(height * retinaScaling));
     ctx.scale(retinaScaling, retinaScaling);
   }
 }
@@ -63,7 +52,7 @@ String? _cssValue(Object? value) {
   if (value == null) return null;
   if (value is num) {
     if (value == 0 || value.isNaN) return null;
-    return '${_jsNumberToString(value)}px';
+    return '${jsNumberToString(value)}px';
   }
   if (value is String) {
     return value.isEmpty ? null : value;

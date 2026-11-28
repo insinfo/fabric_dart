@@ -36,8 +36,10 @@ void main() {
           'M 2 5 l 2 -2 L 4 4 h 3 H 9 C 8 3 10 3 10 3 c 1 -1 2 0 1 1 S 8 5 9 7 v 1 s 2 -1 1 2 Q 9 10 10 11 T 12 11 t -1 -1 v 2 T 10 12 S 9 12 7 11 c 0 -1 0 -1 -2 -2 z m 0 2 l 1 0 l 0 1 l -1 0 z M 1 1 a 1 1 30 1 0 2 2 A 2 2 30 1 0 6 6';
       test('can parse path string', () {
         final parsed = parsePath(path);
-        expect(parsed,
-            equals(snapshot('Path Utils > parsePath > can parse path string 1')));
+        expect(
+            parsed,
+            equals(
+                snapshot('Path Utils > parsePath > can parse path string 1')));
         final simplified = makePathSimpler(parsed);
         expect(
           simplified
@@ -218,7 +220,6 @@ void main() {
         expect([b[0].x, b[0].y, b[1].x, b[1].y], [0, 0, 3, 3]);
       });
     });
-
   });
 }
 

@@ -188,8 +188,8 @@ class ElementsParser {
 
       final container = await Future.wait(
         clipPathElements.map((clipPathElement) async {
-          final enlivedClippath = await _findTag(clipPathElement)!
-              .fromElement!(clipPathElement, options, cssRules) as FabricObject;
+          final enlivedClippath = await _findTag(clipPathElement)!.fromElement!(
+              clipPathElement, options, cssRules) as FabricObject;
           removeTransformMatrixForSvgParsing(enlivedClippath);
           // TS: `enlivedClippath.fillRule = enlivedClippath.clipRule!;`
           // PORT NOTE: when `clipRule` is missing TS assigns `undefined`,

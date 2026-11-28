@@ -54,7 +54,8 @@ void parseUseDirectives(web.Document doc) {
         .hasMatch(clonedOriginal.nodeName)) {
       // if is an SVG, create a group and apply all the attributes on top of it
       final el3 = clonedOriginal.ownerDocument!.createElementNS(svgNS, 'g');
-      originalAttrMap.forEach((name, value) => el3.setAttributeNS(svgNS, name, value));
+      originalAttrMap
+          .forEach((name, value) => el3.setAttributeNS(svgNS, name, value));
       // TS: `el3.append(...clonedOriginal.childNodes)`
       while (clonedOriginal.firstChild != null) {
         el3.appendChild(clonedOriginal.firstChild!);

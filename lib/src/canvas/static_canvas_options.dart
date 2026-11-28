@@ -17,10 +17,8 @@ final Map<String, dynamic> staticCanvasDefaults = <String, dynamic>{
   'backgroundColor': '',
   'overlayVpt': true,
   'overlayColor': '',
-
   'includeDefaultValues': true,
   'svgViewportTransformation': true,
-
   'renderOnAddRemove': true,
   'skipOffscreen': true,
   'enableRetinaScaling': true,
@@ -34,7 +32,6 @@ final Map<String, dynamic> staticCanvasDefaults = <String, dynamic>{
    * @todo move to Canvas
    */
   'allowTouchScrolling': false,
-
   'viewportTransform': <double>[...iMatrix],
   'patternQuality': 'best',
 };

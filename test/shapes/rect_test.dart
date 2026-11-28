@@ -232,8 +232,7 @@ void main() {
       test('polyglot test', () {
         const polyglotPayload =
             'jaVasCript:/*-/*`/*\\`/*\'/*"/**/(/* */oNcliCk=alert() )';
-        final rect =
-            Rect({'id': polyglotPayload, 'width': 100, 'height': 100});
+        final rect = Rect({'id': polyglotPayload, 'width': 100, 'height': 100});
         expect(rect.toSVG(), isNot(contains(polyglotPayload)));
       });
     });

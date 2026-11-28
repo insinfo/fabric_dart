@@ -90,9 +90,8 @@ class CommonMethods extends Observable {
   /// properties (in which case [value] is ignored).
   CommonMethods set(Object key, [Object? value]) {
     if (key is Map) {
-      $setObject(key is Map<String, dynamic>
-          ? key
-          : Map<String, dynamic>.from(key));
+      $setObject(
+          key is Map<String, dynamic> ? key : Map<String, dynamic>.from(key));
     } else {
       $set(key as String, value);
     }

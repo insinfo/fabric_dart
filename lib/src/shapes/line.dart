@@ -185,7 +185,8 @@ class Line extends FabricObject {
     if (isFiller(stroke)) {
       ctx.strokeStyle = (stroke as dynamic).toLive(ctx) as JSAny;
     } else {
-      ctx.strokeStyle = stroke != null ? (stroke as String).toJS : ctx.fillStyle;
+      ctx.strokeStyle =
+          stroke != null ? (stroke as String).toJS : ctx.fillStyle;
     }
     if (stroke != null && stroke != '') {
       $renderStroke(ctx);
@@ -307,9 +308,7 @@ class Line extends FabricObject {
       },
       extraParam: 'points',
       createWithExtra: (extra, o) => Line(
-          (extra as List)
-              .map((e) => toDoubleOrNull(e) ?? double.nan)
-              .toList(),
+          (extra as List).map((e) => toDoubleOrNull(e) ?? double.nan).toList(),
           o),
     );
   }

@@ -55,8 +55,9 @@
 ///
 /// WARNING this regex doesn't fail on off spec colors. it matches everything that could be a color.
 /// So the spec does not allow for `rgba(30 , 45%  35, 49%)` but this will work anyways for us
-RegExp reRGBa() =>
-    RegExp(r'^rgba?\(\s?(\d{0,3}(?:\.\d+)?%?)\s?[\s|,]\s?(\d{0,3}(?:\.\d+)?%?)\s?[\s|,]\s?(\d{0,3}(?:\.\d+)?%?)\s?(?:\s?[,/]\s?(\d{0,3}(?:\.\d+)?%?)\s?)?\)$', caseSensitive: false);
+RegExp reRGBa() => RegExp(
+    r'^rgba?\(\s?(\d{0,3}(?:\.\d+)?%?)\s?[\s|,]\s?(\d{0,3}(?:\.\d+)?%?)\s?[\s|,]\s?(\d{0,3}(?:\.\d+)?%?)\s?(?:\s?[,/]\s?(\d{0,3}(?:\.\d+)?%?)\s?)?\)$',
+    caseSensitive: false);
 
 /// Regex matching color in HSL or HSLA formats (ex: hsl(0deg 0%, 0%), hsla(160, 100, 10, 0.5), hsla( 180 , 100 , 10 , 0.5 ), hsl(1,1,1))
 /// Also matching hsla(h s l / a) as per new specs
@@ -109,10 +110,10 @@ RegExp reRGBa() =>
 ///
 /// WARNING this regex doesn't fail on off spec colors. It matches everything that could be a color.
 /// So the spec does not allow `hsl(30 , 45%  35, 49%)` but this will work anyways for us.
-RegExp reHSLa() =>
-    RegExp(r'^hsla?\(\s?([+-]?\d{0,3}(?:\.\d+)?(?:deg|turn|rad)?)\s?[\s|,]\s?(\d{0,3}(?:\.\d+)?%?)\s?[\s|,]\s?(\d{0,3}(?:\.\d+)?%?)\s?(?:\s?[,/]\s?(\d*(?:\.\d+)?%?)\s?)?\)$', caseSensitive: false);
+RegExp reHSLa() => RegExp(
+    r'^hsla?\(\s?([+-]?\d{0,3}(?:\.\d+)?(?:deg|turn|rad)?)\s?[\s|,]\s?(\d{0,3}(?:\.\d+)?%?)\s?[\s|,]\s?(\d{0,3}(?:\.\d+)?%?)\s?(?:\s?[,/]\s?(\d*(?:\.\d+)?%?)\s?)?\)$',
+    caseSensitive: false);
 
 /// Regex matching color in HEX format (ex: #FF5544CC, #FF5555, 010155, aff)
 RegExp reHex() =>
     RegExp(r'^#?(([0-9a-f]){3,4}|([0-9a-f]{2}){3,4})$', caseSensitive: false);
-

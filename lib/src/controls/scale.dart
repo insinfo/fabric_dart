@@ -71,7 +71,17 @@ bool scalingIsForbidden(
   return false;
 }
 
-const List<String> _scaleMap = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne', 'e'];
+const List<String> _scaleMap = [
+  'e',
+  'se',
+  's',
+  'sw',
+  'w',
+  'nw',
+  'n',
+  'ne',
+  'e'
+];
 
 /// return the correct resize cursor for the control position, regardless of scaling locks.
 /// Used by controls that change dimensions (e.g. width) instead of scale.
@@ -113,8 +123,7 @@ String scaleCursorStyleHandler(
 }
 
 /// JS `a || b` for nullable numbers.
-double _or(double? a, double b) =>
-    (a == null || a == 0 || a.isNaN) ? b : a;
+double _or(double? a, double b) => (a == null || a == 0 || a.isNaN) ? b : a;
 
 /// JS `Math.sign`
 double _sign(double v) => v.isNaN ? v : (v > 0 ? 1 : (v < 0 ? -1 : v));
@@ -184,9 +193,8 @@ bool _scaleObject(
       // uniform scaling
       final distance = newPoint.x.abs() + newPoint.y.abs(),
           original = transform.original,
-          originalDistance =
-              ((dim.x * original.scaleX) / target.scaleX).abs() +
-                  ((dim.y * original.scaleY) / target.scaleY).abs(),
+          originalDistance = ((dim.x * original.scaleX) / target.scaleX).abs() +
+              ((dim.y * original.scaleY) / target.scaleY).abs(),
           scale = distance / originalDistance;
       scaleX = original.scaleX * scale;
       scaleY = original.scaleY * scale;

@@ -60,9 +60,7 @@ List<String> graphemeSplit(String textstring) {
         segmenter.callMethod<JSObject>('segment'.toJS, textstring.toJS);
     final array = (globalContext['Array'] as JSObject)
         .callMethod<JSArray<JSObject>>('from'.toJS, segments);
-    return array.toDart
-        .map((s) => (s['segment'] as JSString).toDart)
-        .toList();
+    return array.toDart.map((s) => (s['segment'] as JSString).toDart).toList();
   }
 
   //Fallback

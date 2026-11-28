@@ -288,8 +288,7 @@ class Canvas extends SelectableCanvas {
   }
 
   void addOrRemove(TListenerFunctor functor, [bool forTouch = false]) {
-    final canvasElement = upperCanvasEl,
-        eventTypePrefix = $getEventPrefix();
+    final canvasElement = upperCanvasEl, eventTypePrefix = $getEventPrefix();
     functor(getWindowFromElement(canvasElement), 'resize', _jsOnResize);
     functor(canvasElement, '${eventTypePrefix}down', _jsOnMouseDown);
     functor(
@@ -939,8 +938,7 @@ class Canvas extends SelectableCanvas {
     // target undefined will make the _handleEvent search the target
     final button = _eventProp(e, 'button');
     if (button is num && button != 0) {
-      if ((fireMiddleClick && button == 1) ||
-          (fireRightClick && button == 2)) {
+      if ((fireMiddleClick && button == 1) || (fireRightClick && button == 2)) {
         $handleEvent(e, 'up');
       }
       return;
@@ -996,10 +994,10 @@ class Canvas extends SelectableCanvas {
         (!identical(transform.target, target) || transform.corner != corner)) {
       final originalControl = transform.target.controls[transform.corner],
           originalMouseUpHandler = originalControl?.getMouseUpHandler(
-        e,
-        transform.target,
-        originalControl,
-      );
+            e,
+            transform.target,
+            originalControl,
+          );
       pointer = pointer ?? getScenePoint(e);
       if (originalMouseUpHandler != null) {
         originalMouseUpHandler(
@@ -1033,9 +1031,8 @@ class Canvas extends SelectableCanvas {
     Map<String, dynamic> options,
   ) {
     final target = options['target'] as FabricObject?;
-    final subTargets =
-        (options['subTargets'] as List?)?.cast<FabricObject>() ??
-            const <FabricObject>[];
+    final subTargets = (options['subTargets'] as List?)?.cast<FabricObject>() ??
+        const <FabricObject>[];
     fire(eventType, options);
     target?.fire(eventType, options);
     for (var i = 0; i < subTargets.length; i++) {
@@ -1144,8 +1141,7 @@ class Canvas extends SelectableCanvas {
     // if right/middle click just fire events
     final button = _eventProp(e, 'button');
     if (button is num && button != 0) {
-      if ((fireMiddleClick && button == 1) ||
-          (fireRightClick && button == 2)) {
+      if ((fireMiddleClick && button == 1) || (fireRightClick && button == 2)) {
         $handleEvent(e, 'down', <String, dynamic>{
           'alreadySelected': alreadySelected,
         });
@@ -1211,8 +1207,7 @@ class Canvas extends SelectableCanvas {
         $setupCurrentTransform(e, target, alreadySelected);
         final control = handle?.control,
             pointer = getScenePoint(e),
-            mouseDownHandler =
-                control?.getMouseDownHandler(e, target, control);
+            mouseDownHandler = control?.getMouseDownHandler(e, target, control);
         if (mouseDownHandler != null) {
           mouseDownHandler(
             e,
@@ -1696,8 +1691,8 @@ class Canvas extends SelectableCanvas {
                 : <FabricObject>[])
             : collectedObjects.length > 1
                 ? collectedObjects
-                    .where((object) =>
-                        !object.onSelect(<String, dynamic>{'e': e}))
+                    .where(
+                        (object) => !object.onSelect(<String, dynamic>{'e': e}))
                     .toList()
                     .reversed
                     .toList()

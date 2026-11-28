@@ -144,8 +144,8 @@ class Group extends FabricObject with Collection {
         _layoutManager = value as LayoutManager?;
         break;
       case '_activeObjects':
-        $activeObjects = (value as List?)?.cast<FabricObject>().toList() ??
-            <FabricObject>[];
+        $activeObjects =
+            (value as List?)?.cast<FabricObject>().toList() ?? <FabricObject>[];
         break;
       default:
         super.setProperty(key, value);
@@ -554,8 +554,7 @@ class Group extends FabricObject with Collection {
   /// @param {string[]} [propertiesToInclude] Any properties that you might want to additionally include in the output
   /// @return {Object} object representation of an instance
   @override
-  Map<String, dynamic> toObject(
-      [List<String> propertiesToInclude = const []]) {
+  Map<String, dynamic> toObject([List<String> propertiesToInclude = const []]) {
     final layoutManager = this.layoutManager.toObject();
 
     return <String, dynamic>{
@@ -662,8 +661,7 @@ class Group extends FabricObject with Collection {
   static Future<T> $fromObjectWith<T extends Group>(
     Map<String, dynamic> object,
     Map<String, dynamic>? abortable,
-    T Function(List<FabricObject> objects, Map<String, dynamic> options)
-        create,
+    T Function(List<FabricObject> objects, Map<String, dynamic> options) create,
   ) async {
     final options = Map<String, dynamic>.of(object)
       ..remove('type')

@@ -230,7 +230,6 @@ class Rect extends FabricObject {
 
 bool _truthy(double v) => v != 0 && !v.isNaN;
 
-
 CSSRules? _cssRules(Map<String, dynamic>? rules) {
   if (rules == null || rules is CSSRules) return rules as CSSRules?;
   return rules.map((k, v) => MapEntry(k, Map<String, String>.from(v as Map)));

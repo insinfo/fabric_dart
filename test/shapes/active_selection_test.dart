@@ -137,8 +137,9 @@ void main() {
       expect(selection.angle, 45);
       expect(selection.scaleX, 1);
       expect(selection.scaleY, 1);
-      selection.add(
-          [FabricObject({'left': 50, 'top': 50, 'strokeWidth': 0})]);
+      selection.add([
+        FabricObject({'left': 50, 'top': 50, 'strokeWidth': 0})
+      ]);
       final c = selection.item(0)!.getCenterPoint();
       expect(c.x.round(), 50);
       expect(c.y.round(), 50);

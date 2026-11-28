@@ -1,6 +1,7 @@
 // Port of fabric.js `src/util/internals/cloneStyles.ts`.
 
-import '../../shapes/text/styled_text.dart' show TextStyle, TextStyleDeclaration;
+import '../../shapes/text/styled_text.dart'
+    show TextStyle, TextStyleDeclaration;
 
 TextStyle cloneStyles(TextStyle style) {
   final TextStyle newObj = {};

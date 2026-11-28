@@ -583,11 +583,9 @@ class FabricImage extends FabricObject {
         naturalWidth = _naturalWidth(imgElement),
         naturalHeight = _naturalHeight(imgElement),
         sourceWidth = naturalWidth != 0 ? naturalWidth : _width(imgElement),
-        sourceHeight =
-            naturalHeight != 0 ? naturalHeight : _height(imgElement);
+        sourceHeight = naturalHeight != 0 ? naturalHeight : _height(imgElement);
 
-    if (identical($element, $originalElement) ||
-        $element == $originalElement) {
+    if (identical($element, $originalElement) || $element == $originalElement) {
       // if the _element a reference to _originalElement
       // we need to create a new element to host the filtered pixels
       final canvasEl = createCanvasElementFor(
@@ -699,7 +697,8 @@ class FabricImage extends FabricObject {
   /// the preserveAspectRatio attribute
   /// @private
   ParsedPAROffsets parsePreserveAspectRatioAttribute() {
-    final pAR = svg_parsing.parsePreserveAspectRatioAttribute(preserveAspectRatio ?? ''),
+    final pAR = svg_parsing
+            .parsePreserveAspectRatioAttribute(preserveAspectRatio ?? ''),
         pWidth = width,
         pHeight = height,
         parsedAttributes = TSize(width: pWidth, height: pHeight);

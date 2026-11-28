@@ -243,9 +243,9 @@ class Gradient extends CommonMethods {
     final gradientUnits =
         this.gradientUnits == 'pixels' ? 'userSpaceOnUse' : 'objectBoundingBox';
     // colorStops must be sorted ascending, and guarded against deep mutations
-    final colorStops =
-        _stableSort(this.colorStops.map((colorStop) => colorStop.clone()).toList(),
-            (a, b) => a.offset.compareTo(b.offset));
+    final colorStops = _stableSort(
+        this.colorStops.map((colorStop) => colorStop.clone()).toList(),
+        (a, b) => a.offset.compareTo(b.offset));
 
     var offsetX = -this.offsetX, offsetY = -this.offsetY;
     if (gradientUnits == 'objectBoundingBox') {
@@ -387,7 +387,9 @@ class Gradient extends CommonMethods {
     final gradientTransform = options['gradientTransform'] as List?;
     return Gradient({
       ...options,
-      'colorStops': colorStops?.map((colorStop) => ColorStop.from(colorStop as Object)).toList(),
+      'colorStops': colorStops
+          ?.map((colorStop) => ColorStop.from(colorStop as Object))
+          .toList(),
       'gradientTransform': gradientTransform != null
           ? toDoubleList(gradientTransform).toList()
           : null,

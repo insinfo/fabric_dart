@@ -59,7 +59,8 @@ class ActiveSelection extends Group {
       };
 
   @override
-  Map<String, dynamic> constructorGetDefaults() => ActiveSelection.getDefaults();
+  Map<String, dynamic> constructorGetDefaults() =>
+      ActiveSelection.getDefaults();
 
   /// controls how selected objects are added during a multiselection event
   /// - `canvas-stacking` adds the selected object to the active selection while respecting canvas object stacking order

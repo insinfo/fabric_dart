@@ -374,7 +374,8 @@ class Polyline extends FabricObject {
   Map<String, dynamic> toObject([List<String> propertiesToInclude = const []]) {
     return {
       ...super.toObject(propertiesToInclude),
-      'points': points.map((p) => <String, dynamic>{'x': p.x, 'y': p.y}).toList(),
+      'points':
+          points.map((p) => <String, dynamic>{'x': p.x, 'y': p.y}).toList(),
     };
   }
 
@@ -472,7 +473,8 @@ T polylineFromElement<T extends Polyline>(
 ) {
   final points = parsePointsAttribute(element.getAttribute('points')),
       // we omit left and top to instruct the constructor to position the object using the bbox
-      parsedAttributes = parseAttributes(element, attributeNames, _cssRules(cssRules));
+      parsedAttributes =
+          parseAttributes(element, attributeNames, _cssRules(cssRules));
   parsedAttributes.remove('left');
   parsedAttributes.remove('top');
   return create(points, {

@@ -54,8 +54,8 @@ void main() {
     });
 
     test('constructor, with strokeWidth top-left and origins top-left', () {
-      final polygon = Polygon(getPoints(),
-          {'strokeWidth': 2, 'originX': 'left', 'originY': 'top'});
+      final polygon = Polygon(
+          getPoints(), {'strokeWidth': 2, 'originX': 'left', 'originY': 'top'});
       expect(polygon.left, 9);
       expect(polygon.top, 11);
     });
@@ -242,10 +242,8 @@ void main() {
       expect(d.width, closeTo(11.118033988749893, 1e-9));
       expect(d.height, closeTo(17.704907204858728, 1e-9));
       expect(d.pathOffset, pointClose(6.825391045997646, 18.518912156261834));
-      expect(
-          d.strokeOffset, pointClose(1.1180339887498931, 6.097807293295057));
-      expect(
-          d.strokeDiff, pointClose(2.2360679774997863, 12.195614586590114));
+      expect(d.strokeOffset, pointClose(1.1180339887498931, 6.097807293295057));
+      expect(d.strokeDiff, pointClose(2.2360679774997863, 12.195614586590114));
     });
   });
 }

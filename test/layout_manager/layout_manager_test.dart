@@ -81,8 +81,8 @@ void main() {
           {'type': 'layoutManager', 'strategy': 'fit-content'});
       expect(LayoutManager(FixedLayout()).toJSON(),
           {'type': 'layoutManager', 'strategy': 'fixed'});
-      expect(LayoutManager(ClipPathLayout()).toObject()['strategy'],
-          'clip-path');
+      expect(
+          LayoutManager(ClipPathLayout()).toObject()['strategy'], 'clip-path');
     });
 
     test('a subscribed object should trigger layout', () {
@@ -101,8 +101,11 @@ void main() {
         final c = manager.calls[i];
         expect(c.target, same(target));
         expect(c.trigger, triggers[i]);
-        expect(c.type,
-            i == 0 ? LAYOUT_TYPE_OBJECT_MODIFIED : LAYOUT_TYPE_OBJECT_MODIFYING);
+        expect(
+            c.type,
+            i == 0
+                ? LAYOUT_TYPE_OBJECT_MODIFIED
+                : LAYOUT_TYPE_OBJECT_MODIFYING);
       }
       manager.calls.clear();
       expect(manager.$subscriptions[object], isNotNull);
@@ -142,10 +145,9 @@ void main() {
 
     test('getLayoutResult for imperative trigger', () {
       final manager = LayoutManager(_FixedResultStrategy());
-      final rect = FabricObject(
-          {'left': 25, 'top': 25, 'width': 50, 'height': 50});
-      final target =
-          Group([rect], {'scaleX': 2, 'scaleY': 0.5, 'angle': 30});
+      final rect =
+          FabricObject({'left': 25, 'top': 25, 'width': 50, 'height': 50});
+      final target = Group([rect], {'scaleX': 2, 'scaleY': 0.5, 'angle': 30});
       final result = manager.getLayoutResult(StrictLayoutContext(
         strategy: manager.strategy,
         target: target,
@@ -161,7 +163,9 @@ void main() {
     });
 
     test('bubbling', () {
-      final inner = Group([FabricObject({'width': 10, 'height': 10})]);
+      final inner = Group([
+        FabricObject({'width': 10, 'height': 10})
+      ]);
       final outerManager = _RecordingLayoutManager();
       final outer = Group([inner], {'layoutManager': outerManager});
       outerManager.calls.clear();
@@ -180,7 +184,9 @@ void main() {
       test('fit content layout should ignore size passed in options', () {
         final child =
             FabricObject({'width': 200, 'height': 200, 'strokeWidth': 0});
-        final group = Group([child], {
+        final group = Group([
+          child
+        ], {
           'width': 300,
           'height': 300,
           'strokeWidth': 0,
@@ -210,7 +216,9 @@ void main() {
       test('fixed layout should respect size passed in options', () {
         final child =
             FabricObject({'width': 200, 'height': 200, 'strokeWidth': 0});
-        final group = Group([child], {
+        final group = Group([
+          child
+        ], {
           'width': 100,
           'height': 300,
           'strokeWidth': 0,
@@ -231,8 +239,7 @@ void main() {
       final activeSelection = ActiveSelection([object]);
       expect(group.layoutManager.$subscriptions.containsKey(activeSelection),
           isTrue);
-      expect(
-          activeSelection.layoutManager.$subscriptions.containsKey(object),
+      expect(activeSelection.layoutManager.$subscriptions.containsKey(object),
           isFalse);
     });
 

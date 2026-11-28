@@ -1345,14 +1345,14 @@ class StaticCanvas extends CommonMethods with Collection {
               : '';
       final isAPattern = isPattern(filler!);
       final Object? source = filler is Pattern ? filler.source : null;
-      final rectWidth = (repeat == 'repeat-y' || repeat == 'no-repeat') &&
-              isAPattern
-          ? _sourceDimension(source, true)
-          : finalWidth;
-      final rectHeight = (repeat == 'repeat-x' || repeat == 'no-repeat') &&
-              isAPattern
-          ? _sourceDimension(source, false)
-          : finalHeight;
+      final rectWidth =
+          (repeat == 'repeat-y' || repeat == 'no-repeat') && isAPattern
+              ? _sourceDimension(source, true)
+              : finalWidth;
+      final rectHeight =
+          (repeat == 'repeat-x' || repeat == 'no-repeat') && isAPattern
+              ? _sourceDimension(source, false)
+              : finalHeight;
       markup.add(
         '<rect transform="$additionalTransform translate(${jsNumberToString(finalWidth / 2)},${jsNumberToString(finalHeight / 2)})" x="${jsNumberToString(_fillerOffsetX(filler) - finalWidth / 2)}" y="${jsNumberToString(_fillerOffsetY(filler) - finalHeight / 2)}" width="${jsNumberToString(rectWidth)}" height="${jsNumberToString(rectHeight)}" fill="url(#SVGID_${_fillerId(filler)})"></rect>\n',
       );

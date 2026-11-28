@@ -37,8 +37,8 @@ TScrollLeftTop getScrollLeftTop(web.Element? element) {
     elementLoop = next;
     if (elementLoop == doc) {
       final bodyLeft = body?.scrollLeft ?? 0, bodyTop = body?.scrollTop ?? 0;
-      left = (bodyLeft != 0 ? bodyLeft : (docElement?.scrollLeft ?? 0))
-          .toDouble();
+      left =
+          (bodyLeft != 0 ? bodyLeft : (docElement?.scrollLeft ?? 0)).toDouble();
       top = (bodyTop != 0 ? bodyTop : (docElement?.scrollTop ?? 0)).toDouble();
     } else if (elementLoop.isA<web.Element>()) {
       final el = elementLoop as web.Element;

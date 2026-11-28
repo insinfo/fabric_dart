@@ -1327,8 +1327,7 @@ class FabricText extends StyledText with TextSVGExportMixin {
       }
       if (!timeToRender) {
         // if we have charSpacing, we render char by char
-        actualStyle =
-            actualStyle ?? getCompleteStyleDeclaration(lineIndex, i);
+        actualStyle = actualStyle ?? getCompleteStyleDeclaration(lineIndex, i);
         nextStyle = getCompleteStyleDeclaration(lineIndex, i + 1);
         timeToRender = hasStyleChanged(actualStyle, nextStyle, false);
       }
@@ -1690,8 +1689,8 @@ class FabricText extends StyledText with TextSVGExportMixin {
         final charBox = $$charBounds[i]![j];
         currentDecoration = getValueOfPropertyAt(i, j, type);
         currentFill = getValueOfPropertyAt(i, j, FILL);
-        currentDecorationColor = _or(
-            getValueOfPropertyAt(i, j, TEXT_DECORATION_COLOR), currentFill);
+        currentDecorationColor =
+            _or(getValueOfPropertyAt(i, j, TEXT_DECORATION_COLOR), currentFill);
         currentTickness = getValueOfPropertyAt(i, j, TEXT_DECORATION_THICKNESS);
         final currentSize = getHeightOfChar(i, j);
         final currentDy = toDouble(getValueOfPropertyAt(i, j, 'deltaY'));
@@ -1944,18 +1943,18 @@ class FabricText extends StyledText with TextSVGExportMixin {
     Map<String, dynamic>? options,
     Map<String, dynamic>? cssRules,
   ]) async {
-    final parsedAttributes =
-        parseAttributes(element, FabricText.ATTRIBUTE_NAMES, _cssRules(cssRules));
+    final parsedAttributes = parseAttributes(
+        element, FabricText.ATTRIBUTE_NAMES, _cssRules(cssRules));
 
     final restOfOptions = <String, dynamic>{...?options, ...parsedAttributes};
     final textAnchor = restOfOptions.remove('textAnchor') ?? LEFT;
-    final textDecoration = (restOfOptions.remove('textDecoration') ?? '') as Object;
+    final textDecoration =
+        (restOfOptions.remove('textDecoration') ?? '') as Object;
     final dx = toDouble(restOfOptions.remove('dx') ?? 0);
     final dy = toDouble(restOfOptions.remove('dy') ?? 0);
     final top = toDouble(restOfOptions.remove('top') ?? 0);
     final left = toDouble(restOfOptions.remove('left') ?? 0);
-    final fontSize =
-        restOfOptions.remove('fontSize') ?? DEFAULT_SVG_FONT_SIZE;
+    final fontSize = restOfOptions.remove('fontSize') ?? DEFAULT_SVG_FONT_SIZE;
     final strokeWidth = restOfOptions.remove('strokeWidth') ?? 1;
 
     final textContent = normalizeWs(element.textContent ?? '').trim();
@@ -2035,6 +2034,5 @@ class FabricText extends StyledText with TextSVGExportMixin {
 
 CSSRules? _cssRules(Map<String, dynamic>? rules) {
   if (rules == null || rules is CSSRules) return rules as CSSRules?;
-  return rules
-      .map((k, v) => MapEntry(k, Map<String, String>.from(v as Map)));
+  return rules.map((k, v) => MapEntry(k, Map<String, String>.from(v as Map)));
 }

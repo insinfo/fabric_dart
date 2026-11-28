@@ -108,8 +108,8 @@ List<TParsedAbsoluteCubicCurveCommand> _arcToSegments(
     rx0 *= s;
     ry0 *= s;
   } else {
-    root = (large == sweep ? -1.0 : 1.0) *
-        math.sqrt(pl / (rx2 * py2 + ry2 * px2));
+    root =
+        (large == sweep ? -1.0 : 1.0) * math.sqrt(pl / (rx2 * py2 + ry2 * px2));
   }
 
   final cx = (root * rx0 * py) / ry0,
@@ -315,8 +315,7 @@ List<TSimpleParsedCommand> fromArcToBeziers(
       <Object>['L', tx, ty]
     ];
   }
-  final segsNorm =
-      _arcToSegments(tx - fx, ty - fy, rx, ry, large, sweep, rot);
+  final segsNorm = _arcToSegments(tx - fx, ty - fy, rx, ry, large, sweep, rot);
 
   for (var i = 0, len = segsNorm.length; i < len; i++) {
     segsNorm[i][1] = _n(segsNorm[i], 1) + fx;
@@ -668,18 +667,17 @@ List<TPathSegmentInfo> getPathSegmentsInfo(TSimplePathData path) {
   final info = <TPathSegmentInfo>[];
   for (final current in path) {
     final command = current[0] as String;
-    switch (
-        command //first letter
+    switch (command //first letter
         ) {
       case 'M':
-        tempInfo = TPathSegmentInfoCommon(
-            x: x1, y: y1, command: command, length: 0);
+        tempInfo =
+            TPathSegmentInfoCommon(x: x1, y: y1, command: command, length: 0);
         tempInfo.x = x2 = x1 = _n(current, 1);
         tempInfo.y = y2 = y1 = _n(current, 2);
         break;
       case 'L':
-        tempInfo = TPathSegmentInfoCommon(
-            x: x1, y: y1, command: command, length: 0);
+        tempInfo =
+            TPathSegmentInfoCommon(x: x1, y: y1, command: command, length: 0);
         tempInfo.length =
             _calcLineLength(x1, y1, _n(current, 1), _n(current, 2));
         x1 = _n(current, 1);
@@ -798,8 +796,7 @@ TPointAngle? getPointOnPath(
       return TPointAngle(
         x: p.x,
         y: p.y,
-        angle: math.atan2(
-            endInfo.destY - segInfo.y, endInfo.destX - segInfo.x),
+        angle: math.atan2(endInfo.destY - segInfo.y, endInfo.destX - segInfo.x),
       );
     case 'L':
       final p = Point(segInfo.x, segInfo.y).lerp(
@@ -809,8 +806,8 @@ TPointAngle? getPointOnPath(
       return TPointAngle(
         x: p.x,
         y: p.y,
-        angle: math.atan2(
-            _n(segment, 2) - segInfo.y, _n(segment, 1) - segInfo.x),
+        angle:
+            math.atan2(_n(segment, 2) - segInfo.y, _n(segment, 1) - segInfo.x),
       );
     case 'C':
       return _findPercentageForDistance(segInfo as TCurveInfo, distance);
@@ -871,8 +868,7 @@ TComplexPathData parsePath(String pathString) {
         }
       }
     } else {
-      paramArr =
-          _reMyNum.allMatches(matchStr).map((m) => m.group(0)!).toList();
+      paramArr = _reMyNum.allMatches(matchStr).map((m) => m.group(0)!).toList();
     }
 
     // inspect the length of paramArr, if is longer than commandLength
@@ -882,7 +878,9 @@ TComplexPathData parsePath(String pathString) {
     for (var i = 0; i < correctLength; i += commandLength) {
       final transformedCommand = _repeatedCommands[commandLetter];
       final TComplexParsedCommand newCommand = <Object>[
-        i > 0 && transformedCommand != null ? transformedCommand : commandLetter,
+        i > 0 && transformedCommand != null
+            ? transformedCommand
+            : commandLetter,
       ];
       for (var j = 0; j < commandLength; j++) {
         newCommand.add(parseFloat(paramArr[i + j]));
@@ -1028,8 +1026,8 @@ TSimplePathData getRegularPolygonPath(int numVertexes, double radius) {
 /// @param {TSimplePathData} pathData fabricJS parsed path commands
 /// @param {number} fractionDigits number of fraction digits to "leave"
 /// @return {String} joined path 'M 0 0 L 20 30'
-String joinPath(TSimplePathData pathData, [int? fractionDigits]) => pathData
-    .map((segment) {
+String joinPath(TSimplePathData pathData, [int? fractionDigits]) =>
+    pathData.map((segment) {
       var i = 0;
       return segment.map((arg) {
         if (i++ == 0) return jsToString(arg);
@@ -1037,5 +1035,4 @@ String joinPath(TSimplePathData pathData, [int? fractionDigits]) => pathData
             ? jsToString(arg)
             : jsNumToString(toFixed(arg as num, fractionDigits));
       }).join(' ');
-    })
-    .join(' ');
+    }).join(' ');

@@ -4,7 +4,10 @@ export 'change_width.dart'
     show changeWidth, changeObjectWidth, changeHeight, changeObjectHeight;
 export 'common_controls.dart';
 export 'control_rendering.dart'
-    show renderCircleControl, renderSquareControl, ControlRenderingStyleOverride;
+    show
+        renderCircleControl,
+        renderSquareControl,
+        ControlRenderingStyleOverride;
 export 'drag.dart' show dragHandler;
 export 'path_control.dart';
 export 'poly_control.dart';

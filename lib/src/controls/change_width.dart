@@ -37,9 +37,8 @@ TransformActionHandler changeObjectDimensionGen(
                 target.strokeWidth / (target.strokeUniform ? targetScale : 1),
             multiplier = isTransformCentered(transform) ? 2 : 1,
             oldWidth = target.getProperty(dimension),
-            newWidth =
-                ((localPointValue * multiplier) / targetScale).abs() -
-                    strokePadding;
+            newWidth = ((localPointValue * multiplier) / targetScale).abs() -
+                strokePadding;
         target.set(dimension, math.max(newWidth, 1.0));
         //  check against actual target width in case `newWidth` was rejected
         return oldWidth != target.getProperty(dimension);

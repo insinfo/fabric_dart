@@ -310,7 +310,9 @@ void main() {
   });
 
   test('renderAll does not throw', () {
-    canvas.add([makeRect({'fill': 'red'})]);
+    canvas.add([
+      makeRect({'fill': 'red'})
+    ]);
     canvas.backgroundColor = 'blue';
     canvas.renderAll();
   });
@@ -366,8 +368,10 @@ void main() {
     expect(rect.getCenterPoint().x, canvas.width / (2 * canvas.getZoom()));
     canvas.absolutePan(Point(pan, pan));
     canvas.viewportCenterObject(rect);
-    expect(rect.getCenterPoint().y, (canvas.height / 2 + pan) / canvas.getZoom());
-    expect(rect.getCenterPoint().x, (canvas.width / 2 + pan) / canvas.getZoom());
+    expect(
+        rect.getCenterPoint().y, (canvas.height / 2 + pan) / canvas.getZoom());
+    expect(
+        rect.getCenterPoint().x, (canvas.width / 2 + pan) / canvas.getZoom());
   });
 
   test('viewportCenterObjectH keeps top', () {
@@ -408,7 +412,9 @@ void main() {
   });
 
   test('handles reviver function', () {
-    canvas.add([Rect({'width': 10, 'height': 10})]);
+    canvas.add([
+      Rect({'width': 10, 'height': 10})
+    ]);
     var count = 0;
     canvas.toSVG(null, (markup) {
       count++;
@@ -644,8 +650,8 @@ void main() {
 
   test('supports backstore-only dimension setting', () {
     canvas.setDimensions({'width': 200, 'height': 200});
-    canvas.setDimensions(
-        {'width': 250, 'height': 350}, {'backstoreOnly': true});
+    canvas
+        .setDimensions({'width': 250, 'height': 350}, {'backstoreOnly': true});
     expect(canvas.lowerCanvasEl!.style.width, '200px');
     expect(canvas.lowerCanvasEl!.style.height, '200px');
     expect(canvas.getWidth(), 250);

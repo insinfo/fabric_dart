@@ -637,7 +637,9 @@ void main() {
     });
 
     test('layout events are fired', () {
-      final group = Group([Rect({'width': 10, 'height': 10})]);
+      final group = Group([
+        Rect({'width': 10, 'height': 10})
+      ]);
       final events = <String>[];
       group.on('layout:before', (e) {
         expect(e['context'], isA<StrictLayoutContext>());
@@ -647,7 +649,9 @@ void main() {
         expect(e['result'], isA<LayoutResult>());
         events.add('after');
       });
-      group.add([Rect({'width': 20, 'height': 20, 'left': 50})]);
+      group.add([
+        Rect({'width': 20, 'height': 20, 'left': 50})
+      ]);
       expect(events, ['before', 'after']);
     });
 

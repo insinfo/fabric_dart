@@ -1,5 +1,6 @@
 // Port of fabric.js `src/util/animation/AnimationBase.ts`.
 
+import 'dart:async';
 import 'dart:js_interop';
 import 'dart:math' as math;
 
@@ -84,15 +85,16 @@ abstract class AnimationBase<T extends Object> {
 
   /// Calls the easing function. [index] is passed (TS 5th argument) only for
   /// array/color animations, when the easing accepts it.
-  double ease(double timeElapsed, double startValue, double byValue,
-      double duration, [int? index]) {
+  double ease(
+      double timeElapsed, double startValue, double byValue, double duration,
+      [int? index]) {
     final e = easing;
-    if (index != null && e is Object? Function(Never, Never, Never, Never, Never)) {
-      return toDouble((e as dynamic)(
-          timeElapsed, startValue, byValue, duration, index));
+    if (index != null &&
+        e is Object? Function(Never, Never, Never, Never, Never)) {
+      return toDouble(
+          (e as dynamic)(timeElapsed, startValue, byValue, duration, index));
     }
-    return toDouble(
-        (e as dynamic)(timeElapsed, startValue, byValue, duration));
+    return toDouble((e as dynamic)(timeElapsed, startValue, byValue, duration));
   }
 
   /// Calculate the current value based on the easing parameters
@@ -116,10 +118,11 @@ abstract class AnimationBase<T extends Object> {
     // setTimeout(cb, 0) will run cb on the next frame, causing a delay
     // we don't want that
     if (delay > 0) {
+      final zoned = Zone.current.bindCallbackGuarded(() {
+        requestAnimFrame(firstTick);
+      });
       _timeout = getFabricWindow().setTimeout(
-        (() {
-          requestAnimFrame(firstTick);
-        }).toJS,
+        (() => zoned()).toJS,
         delay.toJS,
       );
     } else {

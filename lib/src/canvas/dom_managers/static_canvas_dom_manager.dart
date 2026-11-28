@@ -5,6 +5,7 @@ import 'package:web/web.dart' as web;
 import '../../env/index.dart';
 import '../../typedefs.dart';
 import '../../util/internals/console.dart';
+import '../../util/internals/js_compat.dart';
 import '../../util/misc/dom.dart';
 import 'util.dart';
 import 'util.dart' as util show setCSSDimensions;
@@ -72,8 +73,8 @@ class StaticCanvasDOMManager {
     el.classList.remove('lower-canvas');
     el.removeAttribute('data-fabric');
     // restore canvas size to original size in case retina scaling was applied
-    el.setAttribute('width', _jsNum(width));
-    el.setAttribute('height', _jsNum(height));
+    el.setAttribute('width', jsNumberToString(width));
+    el.setAttribute('height', jsNumberToString(height));
     el.style.cssText = _originalCanvasStyle ?? '';
     _originalCanvasStyle = null;
   }
@@ -97,8 +98,3 @@ class StaticCanvasDOMManager {
     $lower = null;
   }
 }
-
-String _jsNum(double value) =>
-    value.isFinite && value == value.truncateToDouble()
-        ? value.toInt().toString()
-        : value.toString();

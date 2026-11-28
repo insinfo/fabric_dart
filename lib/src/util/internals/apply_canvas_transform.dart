@@ -12,7 +12,8 @@ import '../../canvas/static_canvas.dart';
 /// It is not meant to be added to other transforms, it is used internally to prepare canvases to draw
 /// @param ctx
 /// @param canvas
-void applyCanvasTransform(web.CanvasRenderingContext2D ctx, StaticCanvas canvas) {
+void applyCanvasTransform(
+    web.CanvasRenderingContext2D ctx, StaticCanvas canvas) {
   final scale = canvas.getRetinaScaling();
   ctx.setTransform(scale.toJS, 0, 0, scale, 0, 0);
   final v = canvas.viewportTransform;

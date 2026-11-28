@@ -28,8 +28,7 @@ class FabricObject extends InteractiveFabricObject
       BaseFabricObject.cacheProperties = value;
 
   /// TS: inherited `static customProperties`.
-  static List<String> get customProperties =>
-      BaseFabricObject.customProperties;
+  static List<String> get customProperties => BaseFabricObject.customProperties;
   static set customProperties(List<String> value) =>
       BaseFabricObject.customProperties = value;
 

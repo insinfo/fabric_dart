@@ -107,6 +107,13 @@ final RegExp svgValidParentsRegEx = getSvgRegex(svgValidParents);
 // http://www.w3.org/TR/SVG/coords.html#ViewBoxAttribute
 
 final RegExp reViewBoxAttrValue = RegExp(
-  r'^\s*(' '$reNum' ')$viewportSeparator(' '$reNum' ')$viewportSeparator('
-  '$reNum' ')$viewportSeparator(' '$reNum' r')\s*$',
+  r'^\s*('
+  '$reNum'
+  ')$viewportSeparator('
+  '$reNum'
+  ')$viewportSeparator('
+  '$reNum'
+  ')$viewportSeparator('
+  '$reNum'
+  r')\s*$',
 );

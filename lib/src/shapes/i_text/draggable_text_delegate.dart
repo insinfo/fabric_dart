@@ -98,8 +98,7 @@ class DraggableTextDelegate {
         selectionEnd = selection.selectionEnd;
     final target = this.target;
     final canvas = target.canvas! as Canvas;
-    final flipFactor =
-        Point(target.flipX ? -1 : 1, target.flipY ? -1 : 1);
+    final flipFactor = Point(target.flipX ? -1 : 1, target.flipY ? -1 : 1);
     final boundaries = target.$getCursorBoundaries(selectionStart);
     final selectionPosition = Point(
       boundaries.left + boundaries.leftOffset,
@@ -123,8 +122,7 @@ class DraggableTextDelegate {
       'textBackgroundColor': 'transparent',
     };
     target.setSelectionStyles(styleOverride, 0, selectionStart);
-    target.setSelectionStyles(
-        styleOverride, selectionEnd, target.text.length);
+    target.setSelectionStyles(styleOverride, selectionEnd, target.text.length);
     target.dirty = true;
     final dragImage = target.toCanvasElement(ObjectToCanvasElementOptions(
       enableRetinaScaling: canvas.enableRetinaScaling,
@@ -147,10 +145,10 @@ class DraggableTextDelegate {
       dragImage.remove();
     };
     final web.EventTarget? eventTarget = e.target;
-    final web.Element element = (eventTarget != null &&
-            eventTarget.isA<web.Element>())
-        ? eventTarget as web.Element
-        : target.hiddenTextarea!;
+    final web.Element element =
+        (eventTarget != null && eventTarget.isA<web.Element>())
+            ? eventTarget as web.Element
+            : target.hiddenTextarea!;
     getDocumentFromElement(element)!.body!.appendChild(dragImage);
     e.dataTransfer?.setDragImage(dragImage, offset.x.toInt(), offset.y.toInt());
   }

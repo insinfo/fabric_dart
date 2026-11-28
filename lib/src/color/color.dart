@@ -157,8 +157,8 @@ class Color {
     final otherSource = other.getSource();
     final rgb = [
       for (var index = 0; index < 3; index++)
-        jsRound(source[index] * (1 - otherAlpha) +
-            otherSource[index] * otherAlpha),
+        jsRound(
+            source[index] * (1 - otherAlpha) + otherSource[index] * otherAlpha),
     ];
 
     setSource([rgb[0], rgb[1], rgb[2], source[3]]);

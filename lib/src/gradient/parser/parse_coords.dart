@@ -24,7 +24,8 @@ Map<String, double> _convertPercentUnitsToValues(
       finalValue = 0;
     } else {
       final isString = propValue is String;
-      finalValue = isString ? parseFloat(propValue) : (propValue as num).toDouble();
+      finalValue =
+          isString ? parseFloat(propValue) : (propValue as num).toDouble();
       if (isString && isPercent(propValue)) {
         finalValue *= 0.01;
         if (gradientUnits == 'pixels') {

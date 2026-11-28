@@ -161,7 +161,8 @@ mixin Collection on CommonMethods {
       return true;
     } else if (deep) {
       return $objects.any(
-        (obj) => obj is Collection && (obj as Collection).contains(object, true),
+        (obj) =>
+            obj is Collection && (obj as Collection).contains(object, true),
       );
     }
     return false;

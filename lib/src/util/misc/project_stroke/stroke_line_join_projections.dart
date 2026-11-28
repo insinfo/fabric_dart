@@ -184,8 +184,7 @@ class StrokeLineJoinProjections extends StrokeProjectionsBase {
         newY = strokeUniform
             ? circleRadius /
                 scaleY /
-                math.sqrt(
-                    1 / _sq(scaleY) + (1 / _sq(scaleX)) * _sq(shearing.y))
+                math.sqrt(1 / _sq(scaleY) + (1 / _sq(scaleX)) * _sq(shearing.y))
             : circleRadius / math.sqrt(1 + _sq(shearing.y)),
         furthestY = Point(
           // Safe guard due to floating point precision. In some situations the square root
@@ -202,8 +201,8 @@ class StrokeLineJoinProjections extends StrokeProjectionsBase {
                               (1 / scaleX) * shearing.x * shearing.y),
                 )
             : circleRadius /
-                math.sqrt(1 +
-                    _sq(shearing.x) / _sq(1 + shearing.x * shearing.y)),
+                math.sqrt(
+                    1 + _sq(shearing.x) / _sq(1 + shearing.x * shearing.y)),
         furthestX = Point(
           newX,
           math.sqrt(math.max(_sq(circleRadius) - _sq(newX), 0)),

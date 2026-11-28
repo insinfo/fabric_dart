@@ -19,13 +19,15 @@ import '../support/matchers.dart';
 import 'shape_test_utils.dart';
 
 /// Served by the test runner next to this test (`test/fixtures`).
-final String IMG_SRC = Uri.base.resolve('../fixtures/test_image.gif').toString();
+final String IMG_SRC =
+    Uri.base.resolve('../fixtures/test_image.gif').toString();
 
 const double IMG_WIDTH = 276;
 const double IMG_HEIGHT = 110;
 const String IMG_URL_NON_EXISTING = 'http://www.google.com/non-existing';
 
-final Map<String, dynamic> REFERENCE_IMG_OBJECT = createReferenceObject('Image', {
+final Map<String, dynamic> REFERENCE_IMG_OBJECT =
+    createReferenceObject('Image', {
   'width': IMG_WIDTH,
   'height': IMG_HEIGHT,
   'strokeWidth': 0,
@@ -40,8 +42,7 @@ const String IMAGE_DATA_URL =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAARCAYAAADtyJ2fAAAACXBIWXMAAAsSAAALEgHS3X78AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAVBJREFUeNqMU7tOBDEMtENuy614/QE/gZBOuvJK+Et6CiQ6JP6ExxWI7bhL1vgVExYKLPmsTTIzjieHd+MZZSBIAJwEyJU0EWaum+lNljRux3O6nl70Gx/GUwUeyYcDJWZNhMK1aEXYe95Mz4iP44kDTRUZSWSq1YEHri0/HZxXfGSFBN+qDEJTrNI+QXRBviZ7eWCQgjsg+IHiHYB30MhqUxwcmH1Arc2kFDwkBldeFGJLPqs/AbbF2dWgUym6Z2Tb6RVzYxG1wUnmaNcOonZiU0++l6C7FzoQY42g3+8jz+GZ+dWMr1rRH0OjAFhPO+VJFx/vWDqPmk8H97CGBUYUiqAGW0PVe1+aX8j2Ll0tgHtvLx6AK9Tu1ZTFTQ0ojChqGD4qkOzeAuzVfgzsaTym1ClS+IdwtQCFooQMBTumNun1H6Bfcc9/MUn4R3wJMAAZH6MmA4ht4gAAAABJRU5ErkJggg==';
 
 web.HTMLImageElement newImg([String? src]) {
-  final img =
-      web.document.createElement('img') as web.HTMLImageElement;
+  final img = web.document.createElement('img') as web.HTMLImageElement;
   img.src = src ?? IMG_SRC;
   return img;
 }
@@ -71,15 +72,15 @@ Future<FabricImage> createImage({
 
 web.Element makeImageElement(Map<String, String> attrs) {
   final el = web.document.createElement('image');
-  attrs.forEach(el.setAttribute);
+  attrs.forEach((k, v) => el.setAttribute(k, v));
   return el;
 }
 
-String basename(String path) =>
-    path.substring(
-        [path.lastIndexOf('\\'), path.lastIndexOf('/')].reduce(
-                (a, b) => a > b ? a : b) +
-            1);
+String basename(String path) => path.substring([
+      path.lastIndexOf('\\'),
+      path.lastIndexOf('/')
+    ].reduce((a, b) => a > b ? a : b) +
+    1);
 
 void main() {
   group('FabricImage', () {
@@ -122,8 +123,8 @@ void main() {
       final image = await createImage();
       image.left = 0;
       image.top = 0;
-      final filter = Resize(
-          {'resizeType': 'bilinear', 'scaleX': 0.3, 'scaleY': 0.3});
+      final filter =
+          Resize({'resizeType': 'bilinear', 'scaleX': 0.3, 'scaleY': 0.3});
       image.resizeFilter = filter;
       final toObject = image.toObject();
       expect(toObject['resizeFilter'], equals(filter.toObject()));
@@ -221,7 +222,9 @@ void main() {
     test('getElement', () {
       final elImage = web.HTMLImageElement();
       final image = FabricImage(elImage);
-      expect(identical(image.getElement(), elImage) || image.getElement() == elImage,
+      expect(
+          identical(image.getElement(), elImage) ||
+              image.getElement() == elImage,
           isTrue);
     });
 
@@ -235,8 +238,8 @@ void main() {
     });
 
     test('fromObject', () async {
-      final instance =
-          await FabricImage.fromObject({...REFERENCE_IMG_OBJECT, 'src': IMG_SRC});
+      final instance = await FabricImage.fromObject(
+          {...REFERENCE_IMG_OBJECT, 'src': IMG_SRC});
       expect(instance, isA<FabricImage>());
     });
 
@@ -312,7 +315,9 @@ void main() {
 
     test('fromObject does not mutate input', () async {
       final brightness = {'type': 'Brightness', 'brightness': 0.1};
-      final contrast = {'type': 'Contrast', 'contrast': 0.1};
+      // PORT NOTE: TS uses a Contrast as resizeFilter (no runtime types);
+      // in Dart `resizeFilter` is typed `Resize?`, so a Resize is used.
+      final contrast = {'type': 'Resize', 'scaleX': 0.5};
       final obj = <String, dynamic>{
         ...REFERENCE_IMG_OBJECT,
         'src': IMG_SRC,
@@ -367,8 +372,7 @@ void main() {
       ['xMaxYMin meet', 105, 42.5, 140, 85],
     ];
     for (final c in paCases) {
-      test('fromElement preserveAspectRatio ${c[0]} ${c[3]}x${c[4]}',
-          () async {
+      test('fromElement preserveAspectRatio ${c[0]} ${c[3]}x${c[4]}', () async {
         final el = makeImageElement({
           'x': '0',
           'y': '0',

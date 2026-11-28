@@ -102,11 +102,14 @@ void main() {
 
     test('_getFontDeclaration', () {
       final text = createTextObject();
-      expect(text.$getFontDeclaration(), 'normal normal 40px "Times New Roman"');
+      expect(
+          text.$getFontDeclaration(), 'normal normal 40px "Times New Roman"');
       text.fontFamily = '"Times New Roman"';
-      expect(text.$getFontDeclaration(), 'normal normal 40px "Times New Roman"');
+      expect(
+          text.$getFontDeclaration(), 'normal normal 40px "Times New Roman"');
       text.fontFamily = "'Times New Roman'";
-      expect(text.$getFontDeclaration(), "normal normal 40px 'Times New Roman'");
+      expect(
+          text.$getFontDeclaration(), "normal normal 40px 'Times New Roman'");
       expect(text.$getFontDeclaration({'fontFamily': 'Arial'}),
           'normal normal 40px "Arial"');
     });
@@ -114,7 +117,8 @@ void main() {
     test('_getFontDeclaration with coma', () {
       final text = createTextObject();
       text.fontFamily = 'Arial, sans-serif';
-      expect(text.$getFontDeclaration(), 'normal normal 40px Arial, sans-serif');
+      expect(
+          text.$getFontDeclaration(), 'normal normal 40px Arial, sans-serif');
     });
 
     for (final fontName in FabricText.genericFonts) {
@@ -331,7 +335,8 @@ void main() {
       expect(text.toObject()['styles'], equals([]));
     });
 
-    test('text toObject can handle style objects with only a textBackgroundColor property',
+    test(
+        'text toObject can handle style objects with only a textBackgroundColor property',
         () {
       final text = FabricText('xxx');
       text.styles = {
@@ -351,7 +356,8 @@ void main() {
     });
 
     test('getFontCache is case insensitive', () {
-      final text = FabricText('xxx', {'fontWeight': 'BOld', 'fontStyle': 'NormaL'});
+      final text =
+          FabricText('xxx', {'fontWeight': 'BOld', 'fontStyle': 'NormaL'});
       final text2 =
           FabricText('xxx', {'fontWeight': 'bOLd', 'fontStyle': 'nORMAl'});
       final c1 = cache.getFontCache(text.getCompleteStyleDeclaration(0, 0));
@@ -414,7 +420,8 @@ void main() {
     test('getStyleAtPosition', () {
       final iText =
           FabricText('test foo bar-baz\nqux', {'styles': sampleStyles()});
-      expect(iText.getStyleAtPosition(2), equals({'textDecoration': 'overline'}));
+      expect(
+          iText.getStyleAtPosition(2), equals({'textDecoration': 'overline'}));
       expect(iText.getStyleAtPosition(1), equals({}));
       expect(iText.getStyleAtPosition(18), equals({'fill': 'green'}));
     });
@@ -486,8 +493,8 @@ void main() {
     });
 
     test('getSvgSpanStyles drops unsafe style declarations', () {
-      final iText =
-          IText('test foo bar-baz', {'textDecorationColor': 'blue; fill:url(#x)'});
+      final iText = IText(
+          'test foo bar-baz', {'textDecorationColor': 'blue; fill:url(#x)'});
       final styleString = iText.getSvgSpanStyles({
         'fill': 'red; stroke:url(javascript:alert(1))',
         'strokeWidth': '30; opacity:0',
@@ -510,7 +517,8 @@ void main() {
 
     test('allows subclasses to override SVG text decoration', () {
       final text = _UnderlinedText('test');
-      expect(text.getSvgSpanStyles({}), contains('text-decoration: underline;'));
+      expect(
+          text.getSvgSpanStyles({}), contains('text-decoration: underline;'));
     });
 
     test('getSvgTextDecoration', () {
@@ -555,8 +563,8 @@ void main() {
       final m2 = text.$measureChar('a', style, '', style);
       expect(m1.width, m2.width);
       expect(m1.kernedWidth, m2.kernedWidth);
-      final keys = cache.charWidthsCache[text.fontFamily.toLowerCase()]
-              ?['normal_normal']
+      final keys = cache
+          .charWidthsCache[text.fontFamily.toLowerCase()]?['normal_normal']
           ?.keys
           .toList();
       expect(keys, equals(['a']));
@@ -566,10 +574,12 @@ void main() {
       final text = FabricText('test foo bar-baz\nqux');
       final info = text.$splitTextIntoLines(text.text);
       expect(info.lines, equals(['test foo bar-baz', 'qux']));
-      expect(info.graphemeLines, equals([
-        'test foo bar-baz'.split(''),
-        'qux'.split(''),
-      ]));
+      expect(
+          info.graphemeLines,
+          equals([
+            'test foo bar-baz'.split(''),
+            'qux'.split(''),
+          ]));
       expect(info.graphemeText, equals('test foo bar-baz\nqux'.split('')));
       expect(info.$unwrappedLines, equals(info.graphemeLines));
     });
@@ -643,8 +653,7 @@ void main() {
     });
 
     test('cacheProperties for text', () {
-      expect(
-          FabricText.cacheProperties.join('-'),
+      expect(FabricText.cacheProperties.join('-'),
           'fill-stroke-strokeWidth-strokeDashArray-width-height-paintFirst-strokeUniform-strokeLineCap-strokeDashOffset-strokeLineJoin-strokeMiterLimit-backgroundColor-clipPath-fontSize-fontWeight-fontFamily-fontStyle-lineHeight-text-charSpacing-textAlign-styles-path-pathStartOffset-pathSide-pathAlign-underline-overline-linethrough-textBackgroundColor-direction-textDecorationThickness-textDecorationColor');
     });
 

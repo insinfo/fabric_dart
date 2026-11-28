@@ -3,7 +3,6 @@
 // did not compile (createLayoutEvent) when these tests were written; switch
 // back to it once fixed.
 
-
 import 'dart:js_interop';
 
 import 'package:fabric_dart/src/constants.dart' show VERSION;
@@ -12,7 +11,8 @@ import 'package:web/web.dart' as web;
 
 const String SVG_NS = 'http://www.w3.org/2000/svg';
 
-web.Element createSVGElement(String tag, [Map<String, Object> attrs = const {}]) {
+web.Element createSVGElement(String tag,
+    [Map<String, Object> attrs = const {}]) {
   final el = web.document.createElementNS(SVG_NS, tag);
   attrs.forEach((key, value) => el.setAttribute(key, '$value'));
   return el;

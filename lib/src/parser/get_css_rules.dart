@@ -33,8 +33,7 @@ CSSRules getCSSRules(web.Document doc) {
       // if there is more than one opening bracket and the rule starts with '@', it is likely
       // a nested at-rule like @media, @supports, @scope, etc. Ignore these as the code below
       // can not handle it.
-      if ('{'.allMatches(rule).length > 1 &&
-          rule.trim().startsWith('@')) {
+      if ('{'.allMatches(rule).length > 1 && rule.trim().startsWith('@')) {
         return;
       }
 
@@ -54,7 +53,8 @@ CSSRules getCSSRules(web.Document doc) {
       }
       rule = match[0].trim();
       rule.split(',').forEach((rule0) {
-        rule0 = rule0.replaceFirst(RegExp('^svg', caseSensitive: false), '').trim();
+        rule0 =
+            rule0.replaceFirst(RegExp('^svg', caseSensitive: false), '').trim();
         if (rule0 == '') {
           return;
         }

@@ -123,7 +123,12 @@ void main() {
                     'positions on center regardless of strokeWidth or origin '
                     '($originX/$originY stroke:$strokeWidth angle:$angle cap:$strokeLineCap)',
                     () {
-                  final line = Line([1, 1, 15, 7], {
+                  final line = Line([
+                    1,
+                    1,
+                    15,
+                    7
+                  ], {
                     'strokeWidth': strokeWidth,
                     'originX': originX,
                     'originY': originY,

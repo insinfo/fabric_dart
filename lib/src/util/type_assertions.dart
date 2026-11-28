@@ -25,5 +25,4 @@ bool isTextObject(Object? fabricObject) => fabricObject is FabricText;
 /// @todo discuss what to do and how to do
 bool isPath(Object? fabricObject) => fabricObject is Path;
 
-bool isActiveSelection(Object? fabricObject) =>
-    fabricObject is ActiveSelection;
+bool isActiveSelection(Object? fabricObject) => fabricObject is ActiveSelection;

@@ -742,15 +742,14 @@ class InteractiveFabricObject extends BaseFabricObject {
           stroke = isStrokeAccountedForInDimensions()
               ? ZERO
               : (strokeUniform
-                      ? Point().scalarAdd(canvas != null ? canvas!.getZoom() : 1)
+                      ? Point()
+                          .scalarAdd(canvas != null ? canvas!.getZoom() : 1)
                       : // this is extremely confusing. options comes from the upper function
                       // and is the qrDecompose of a matrix that takes in account zoom too
                       Point(options.scaleX, options.scaleY))
                   .scalarMultiply(strokeWidth);
-      size = bbox
-          .add(stroke)
-          .scalarAdd(borderScaleFactor)
-          .scalarAdd(padding * 2);
+      size =
+          bbox.add(stroke).scalarAdd(borderScaleFactor).scalarAdd(padding * 2);
     } else {
       size = $calculateCurrentDimensions().scalarAdd(borderScaleFactor);
     }
@@ -846,8 +845,8 @@ class InteractiveFabricObject extends BaseFabricObject {
   /// @param {Record<string, boolean>} [options] with an optional key per control
   /// example: {Boolean} [options.bl] true to enable the bottom-left control, false to disable it
   void setControlsVisibility([Map<String, bool> options = const {}]) {
-    options.forEach((controlKey, visibility) =>
-        setControlVisible(controlKey, visibility));
+    options.forEach(
+        (controlKey, visibility) => setControlVisible(controlKey, visibility));
   }
 
   /// Clears the canvas.contextTop in a specific area that corresponds to the object's bounding box
@@ -858,7 +857,8 @@ class InteractiveFabricObject extends BaseFabricObject {
   /// @param {Boolean} [restoreManually] When true won't restore the context after clear, in order to draw something else.
   /// @return {CanvasRenderingContext2D|undefined} canvas.contextTop that is either still transformed
   /// with the object transformMatrix, or restored to neutral transform
-  web.CanvasRenderingContext2D? clearContextTop([bool restoreManually = false]) {
+  web.CanvasRenderingContext2D? clearContextTop(
+      [bool restoreManually = false]) {
     final canvas = this.canvas;
     if (canvas == null) {
       return null;

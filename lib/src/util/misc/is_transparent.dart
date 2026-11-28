@@ -21,8 +21,10 @@ bool isTransparent(
 ) {
   final t = jsRound(tolerance).toInt();
   final size = t * 2 + 1;
-  final data =
-      ctx.getImageData((x - t).toInt(), (y - t).toInt(), size, size).data.toDart;
+  final data = ctx
+      .getImageData((x - t).toInt(), (y - t).toInt(), size, size)
+      .data
+      .toDart;
 
   // Split image data - for tolerance > 1, pixelDataSize = 4;
   for (var i = 3; i < data.length; i += 4) {

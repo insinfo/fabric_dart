@@ -48,12 +48,7 @@ export 'misc/matrix.dart'
 export 'misc/text_styles.dart'
     show TextStyleArray, stylesFromArray, stylesToArray, hasStyleChanged;
 export 'misc/dom.dart'
-    show
-        createCanvasElement,
-        createImage,
-        copyCanvasElement,
-        toDataURL,
-        toBlob;
+    show createCanvasElement, createImage, copyCanvasElement, toDataURL, toBlob;
 export 'misc/to_fixed.dart' show toFixed;
 export 'misc/svg_parsing.dart'
     show parsePreserveAspectRatioAttribute, parseUnit, getSvgAttributes;

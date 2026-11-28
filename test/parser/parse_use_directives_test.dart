@@ -9,8 +9,7 @@ import 'package:test/test.dart';
 import 'package:web/web.dart' as web;
 
 List<web.Element> _parse(String str) {
-  final doc =
-      web.DOMParser().parseFromString(str.trim().toJS, 'text/xml');
+  final doc = web.DOMParser().parseFromString(str.trim().toJS, 'text/xml');
   parseUseDirectives(doc);
   final all = doc.documentElement!.getElementsByTagName('*');
   return [for (var i = 0; i < all.length; i++) all.item(i)!];

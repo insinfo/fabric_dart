@@ -64,7 +64,8 @@ Future<SVGParsingOutput> parseSVGDocument(
   final elements = descendants.where((el) {
     applyViewboxTransform(el);
     return _isValidSvgTag(el) &&
-        !hasInvalidAncestor(el); // http://www.w3.org/TR/SVG/struct.html#DefsElement
+        !hasInvalidAncestor(
+            el); // http://www.w3.org/TR/SVG/struct.html#DefsElement
   }).toList();
   if (elements.isEmpty) {
     return createEmptyResponse()

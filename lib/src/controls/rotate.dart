@@ -63,10 +63,9 @@ bool _rotateObjectWithSnapping(
   if (snapAngleValue != null && snapAngleValue > 0) {
     final double snapAngle = snapAngleValue.toDouble(),
         snapThresholdValue = (target.snapThreshold ?? 0).toDouble(),
-        snapThreshold =
-            (snapThresholdValue == 0 || snapThresholdValue.isNaN)
-                ? snapAngle
-                : snapThresholdValue,
+        snapThreshold = (snapThresholdValue == 0 || snapThresholdValue.isNaN)
+            ? snapAngle
+            : snapThresholdValue,
         rightAngleLocked = (angle / snapAngle).ceil() * snapAngle,
         leftAngleLocked = (angle / snapAngle).floor() * snapAngle;
 

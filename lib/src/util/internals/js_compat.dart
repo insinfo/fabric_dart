@@ -23,9 +23,8 @@ double jsParseFloat(Object? value) => parseFloat(value);
 /// so the return type is `double`.
 double jsParseInt(Object? value, [int radix = 10]) {
   if (value == null) return double.nan;
-  var str = value is num && value is! int
-      ? jsNumToString(value)
-      : value.toString();
+  var str =
+      value is num && value is! int ? jsNumToString(value) : value.toString();
   str = str.trimLeft();
   var sign = 1;
   if (str.startsWith('-')) {

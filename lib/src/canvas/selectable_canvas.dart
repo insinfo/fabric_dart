@@ -270,7 +270,8 @@ class SelectableCanvas extends StaticCanvas {
   static Map<String, dynamic> ownDefaults = canvasDefaults;
 
   @override
-  Map<String, dynamic> get constructorOwnDefaults => SelectableCanvas.ownDefaults;
+  Map<String, dynamic> get constructorOwnDefaults =>
+      SelectableCanvas.ownDefaults;
 
   static Map<String, dynamic> getDefaults() {
     return <String, dynamic>{
@@ -515,8 +516,8 @@ class SelectableCanvas extends StaticCanvas {
         $hoveredActualTarget = value as FabricObject?;
         break;
       case '_hoveredTargets':
-        $hoveredTargets = (value as List?)?.cast<FabricObject>().toList() ??
-            <FabricObject>[];
+        $hoveredTargets =
+            (value as List?)?.cast<FabricObject>().toList() ?? <FabricObject>[];
         break;
       case '_objectsToRender':
         $objectsToRender = (value as List?)?.cast<FabricObject>().toList();
@@ -768,8 +769,8 @@ class SelectableCanvas extends StaticCanvas {
       return false;
     }
     if (sKey is List) {
-      return sKey.any((key) =>
-          key is String && key.isNotEmpty && readModifierKey(e, key));
+      return sKey.any(
+          (key) => key is String && key.isNotEmpty && readModifierKey(e, key));
     } else {
       return readModifierKey(e, sKey as String);
     }
@@ -894,10 +895,10 @@ class SelectableCanvas extends StaticCanvas {
     final activeControl = target.getActiveControl();
     final String corner = activeControl?.key ?? '';
     final control = activeControl?.control;
-    final TransformActionHandler? actionHandler = alreadySelected &&
-            control != null
-        ? control.getActionHandler(e, target, control)
-        : dragHandler;
+    final TransformActionHandler? actionHandler =
+        alreadySelected && control != null
+            ? control.getActionHandler(e, target, control)
+            : dragHandler;
     final action = getActionFromCorner(alreadySelected, corner, e, target);
     final altKey = readModifierKey(e, centeredKey);
     final ({TOriginX x, TOriginY y}) origin =
@@ -1529,8 +1530,7 @@ class SelectableCanvas extends StaticCanvas {
         return false;
       }
       final currentTransform = $currentTransform;
-      if (currentTransform != null &&
-          identical(currentTransform.target, obj)) {
+      if (currentTransform != null && identical(currentTransform.target, obj)) {
         endCurrentTransform(e);
       }
       if (isActiveSelection(obj) && identical(obj, $hoveredTarget)) {

@@ -21,8 +21,7 @@ void main() {
       final completer = Completer<void>();
       img.onload = ((web.Event _) => completer.complete()).toJS;
       img.onerror = ((web.Event _) =>
-              completer.completeError(StateError('failed to load $src')))
-          .toJS;
+          completer.completeError(StateError('failed to load $src'))).toJS;
       img.src = src;
       return completer.future;
     }

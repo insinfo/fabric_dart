@@ -8,5 +8,6 @@ import 'package:web/web.dart' as web;
 /// @param {Object} styles to apply to element
 void setStyle(web.HTMLElement element, Map<String, String> styles) {
   final elementStyle = element.style;
-  styles.forEach((property, value) => elementStyle.setProperty(property, value));
+  styles
+      .forEach((property, value) => elementStyle.setProperty(property, value));
 }

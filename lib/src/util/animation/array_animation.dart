@@ -23,7 +23,8 @@ class ArrayAnimation extends AnimationBase<List<double>> {
           startValue: startValue,
           byValue: [
             for (var i = 0; i < endValue.length; i++)
-              endValue[i] - (i < startValue.length ? startValue[i] : double.nan),
+              endValue[i] -
+                  (i < startValue.length ? startValue[i] : double.nan),
           ],
         );
 

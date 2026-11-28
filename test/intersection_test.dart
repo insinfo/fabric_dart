@@ -77,8 +77,7 @@ void main() {
           isFalse);
       // vertical segment
       expect(
-          Intersection.isPointContained(
-              Point(0, 5), Point(0, 0), Point(0, 10)),
+          Intersection.isPointContained(Point(0, 5), Point(0, 0), Point(0, 10)),
           isTrue);
       expect(
           Intersection.isPointContained(
@@ -139,8 +138,8 @@ void main() {
       expect(inter.status, 'Intersection');
       expect(inter.points.length, 1);
       expect(inter.points[0].eq(Point(0, 5)), isTrue);
-      final line = Intersection.intersectLinePolygon(
-          Point(-5, 5), Point(5, 5), points);
+      final line =
+          Intersection.intersectLinePolygon(Point(-5, 5), Point(5, 5), points);
       expect(line.points.length, 2);
 
       final pp = Intersection.intersectPolygonPolygon(

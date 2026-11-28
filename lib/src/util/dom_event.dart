@@ -26,8 +26,9 @@ const List<String> _touchEvents = ['touchstart', 'touchmove', 'touchend'];
 /// TS: `getPointer(event: TPointerEvent): Point`
 Point getPointer(web.Event event) {
   final target = event.target;
-  final element =
-      target != null && target.isA<web.Element>() ? target as web.Element : null;
+  final element = target != null && target.isA<web.Element>()
+      ? target as web.Element
+      : null;
   final scroll = getScrollLeftTop(element), evt = _getTouchInfo(event);
   return Point(evt.clientX + scroll.left, evt.clientY + scroll.top);
 }

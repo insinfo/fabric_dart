@@ -113,9 +113,9 @@ class _SvgMatcher extends Matcher {
       item is String && sanitizeSVG(item) == sanitizeSVG(expected);
 
   @override
-  Description describe(Description description) =>
-      description.add('SVG equal to normalized ').addDescriptionOf(
-          sanitizeSVG(expected));
+  Description describe(Description description) => description
+      .add('SVG equal to normalized ')
+      .addDescriptionOf(sanitizeSVG(expected));
 }
 
 /// TS `toSameImageObject(expected)`: compares serialized images ignoring the
@@ -137,8 +137,9 @@ class _SameImageMatcher extends Matcher {
       item is Map && equals(_norm(expected)).matches(_norm(item), matchState);
 
   @override
-  Description describe(Description description) =>
-      description.add('image object equal to ').addDescriptionOf(_norm(expected));
+  Description describe(Description description) => description
+      .add('image object equal to ')
+      .addDescriptionOf(_norm(expected));
 }
 
 /// `closeTo` for each element of a numeric list.

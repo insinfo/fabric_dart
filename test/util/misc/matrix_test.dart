@@ -100,9 +100,10 @@ void main() {
     test('multiplyTransformMatrixArray', () {
       final m1 = <double>[1, 2, 3, 4, 10, 20];
       final m2 = <double>[5, 6, 7, 8, 30, 40];
-      expect(multiplyTransformMatrixArray([m1, m2]), [23, 34, 31, 46, 160, 240]);
-      expect(multiplyTransformMatrixArray([m1, m2], true),
-          [23, 34, 31, 46, 0, 0]);
+      expect(
+          multiplyTransformMatrixArray([m1, m2]), [23, 34, 31, 46, 160, 240]);
+      expect(
+          multiplyTransformMatrixArray([m1, m2], true), [23, 34, 31, 46, 0, 0]);
       expect(multiplyTransformMatrixArray([m1, null, m2]),
           multiplyTransformMatrices(m1, m2));
       expect(multiplyTransformMatrixArray([]), iMatrix);

@@ -10,7 +10,7 @@ import '../shadow.dart';
 import '../shapes/group.dart';
 import '../shapes/object/fabric_object.dart';
 import '../shapes/rect.dart';
-import '../util/internals/get_random_int.dart' show mathRandom;
+import '../util/internals/get_random_int.dart' show getRandomInt;
 import 'base_brush.dart';
 import 'typedefs.dart';
 
@@ -172,27 +172,19 @@ class SprayBrush extends BaseBrush {
 
     for (var i = 0; i < density; i++) {
       sprayChunk.add(SprayBrushPoint(
-        x: _getRandomInt(pointer.x - radius, pointer.x + radius),
-        y: _getRandomInt(pointer.y - radius, pointer.y + radius),
+        x: getRandomInt(pointer.x - radius, pointer.x + radius),
+        y: getRandomInt(pointer.y - radius, pointer.y + radius),
         width: dotWidthVariance != 0 && !dotWidthVariance.isNaN
-            ? _getRandomInt(
+            ? getRandomInt(
                 // bottom clamp width to 1
                 math.max(1, dotWidth - dotWidthVariance),
                 dotWidth + dotWidthVariance,
               )
             : dotWidth,
-        opacity:
-            randomOpacity ? _getRandomInt(0, 100) / 100 : 1,
+        opacity: randomOpacity ? getRandomInt(0, 100) / 100 : 1,
       ));
     }
 
     sprayChunks.add(sprayChunk);
   }
 }
-
-/// TS `getRandomInt(min, max)` called with non integer bounds (JS numbers).
-/// PORT NOTE: `util/internals/get_random_int.dart` only accepts `int`; this
-/// local variant keeps the JS semantics (`Math.floor(Math.random() *
-/// (max - min + 1)) + min`) and the same replaceable `mathRandom` source.
-double _getRandomInt(num min, num max) =>
-    (mathRandom() * (max - min + 1)).floorToDouble() + min;

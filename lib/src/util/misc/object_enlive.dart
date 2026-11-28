@@ -194,7 +194,8 @@ Future<List<T>> enlivenObjects<T>(
   return completer.future;
 }
 
-Object? _noopReviver(Object? serializedObj, Object? instance, [Object? error]) =>
+Object? _noopReviver(Object? serializedObj, Object? instance,
+        [Object? error]) =>
     null;
 
 class _Settled {
@@ -247,7 +248,9 @@ Future<Map<String, dynamic>> enlivenObjectEnlivables(
     if (value is Map &&
         value['type'] is String &&
         classRegistry.has(value['type'] as String)) {
-      return enlivenObjects<Object?>([value], {
+      return enlivenObjects<Object?>([
+        value
+      ], {
         'signal': signal,
         ...rest,
       }).then<Object?>((list) {

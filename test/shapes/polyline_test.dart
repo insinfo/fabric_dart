@@ -17,7 +17,8 @@ List<XY> getPoints() => [Point(10, 12), Point(20, 22)];
 List<Map<String, dynamic>> pointMaps(List<XY> points) =>
     points.map((p) => <String, dynamic>{'x': p.x, 'y': p.y}).toList();
 
-final Map<String, dynamic> REFERENCE_OBJECT = createReferenceObject('Polyline', {
+final Map<String, dynamic> REFERENCE_OBJECT =
+    createReferenceObject('Polyline', {
   'left': 15,
   'top': 17,
   'width': 10,
@@ -33,8 +34,8 @@ const Map<String, dynamic> REFERENCE_EMPTY_OBJECT = {
   'left': 0,
 };
 
-Matcher pointEq(num x, num y) => predicate<Point>(
-    (p) => p.x == x && p.y == y, 'Point($x, $y)');
+Matcher pointEq(num x, num y) =>
+    predicate<Point>((p) => p.x == x && p.y == y, 'Point($x, $y)');
 
 void main() {
   group('Polyline', () {
@@ -181,8 +182,8 @@ void main() {
     });
 
     test('positions with strokeWidth top-left and origins top-left', () {
-      final polyline = Polyline(getPoints(),
-          {'strokeWidth': 2, 'originX': 'left', 'originY': 'top'});
+      final polyline = Polyline(
+          getPoints(), {'strokeWidth': 2, 'originX': 'left', 'originY': 'top'});
       expect(polyline.left, 9);
       expect(polyline.top, 11);
     });
@@ -211,8 +212,7 @@ void main() {
     });
 
     test('generates SVG correctly', () {
-      final polyline =
-          Polygon(getPoints(), {'fill': 'red', 'stroke': 'blue'});
+      final polyline = Polygon(getPoints(), {'fill': 'red', 'stroke': 'blue'});
       expect(
         polyline.toSVG(),
         '<g transform="matrix(1 0 0 1 15 17)"  >\n<polygon style="stroke: rgb(0,0,255); stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-dashoffset: 0; stroke-linejoin: miter; stroke-miterlimit: 4; fill: rgb(255,0,0); fill-rule: nonzero; opacity: 1;"  points="-5,-5 5,5" />\n</g>\n',
@@ -320,8 +320,7 @@ void main() {
         'stroke-miterlimit': 5,
       });
 
-      final polylineWithAttrs =
-          await Polyline.fromElement(elPolylineWithAttrs);
+      final polylineWithAttrs = await Polyline.fromElement(elPolylineWithAttrs);
       expect(
         polylineWithAttrs.toObject(),
         equals({

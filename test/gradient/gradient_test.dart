@@ -12,7 +12,14 @@ import 'package:test/test.dart';
 import 'package:web/web.dart' as web;
 
 import '../support/matchers.dart';
-import '../support/utils.dart';
+
+/// Local copy of `test/utils.ts#createSVGElement`.
+web.Element createSVGElement(String tag,
+    [Map<String, Object> attrs = const {}]) {
+  final el = web.document.createElementNS('http://www.w3.org/2000/svg', tag);
+  attrs.forEach((key, value) => el.setAttribute(key, '$value'));
+  return el;
+}
 
 Gradient createLinearGradient([String units = 'pixels', String? id]) {
   return Gradient({
@@ -247,10 +254,10 @@ void main() {
       final canvas =
           web.document.createElement('canvas') as web.HTMLCanvasElement;
       final ctx = canvas.getContext('2d') as web.CanvasRenderingContext2D;
-      expect(createLinearGradient().toLive(ctx).isA<web.CanvasGradient>(),
-          true);
-      expect(createRadialGradient().toLive(ctx).isA<web.CanvasGradient>(),
-          true);
+      expect(
+          createLinearGradient().toLive(ctx).isA<web.CanvasGradient>(), true);
+      expect(
+          createRadialGradient().toLive(ctx).isA<web.CanvasGradient>(), true);
     });
 
     test('registered in class registry', () {
@@ -260,8 +267,8 @@ void main() {
     });
 
     test('fromElement linearGradient', () {
-      final gradient =
-          fromElement(_stopsGradient('linearGradient'), obj100(), {'opacity': ''});
+      final gradient = fromElement(
+          _stopsGradient('linearGradient'), obj100(), {'opacity': ''});
       expect(gradient.type, 'linear');
       expect(gradient.coords['x1'], 0);
       expect(gradient.coords['y1'], 0);
@@ -274,7 +281,8 @@ void main() {
       expect(gradient.colorStops[1].color, 'rgba(255,255,255,1)');
     });
 
-    test('fromElement linearGradient with floats percentage - objectBoundingBox',
+    test(
+        'fromElement linearGradient with floats percentage - objectBoundingBox',
         () {
       final gradient = fromElement(
         _stopsGradient('linearGradient', {

@@ -24,6 +24,12 @@ import 'constants.dart';
 import 'styled_text.dart';
 import 'text.dart';
 
+/// Missing style keys are `undefined` in TS (`Number(undefined)` is NaN, so
+/// `getSafeSvgStyleNumber` returns the fallback), while Dart sees `null`
+/// (which `Number(null)` would turn into `0`).
+String _safeSvgStyleNumber(Object? value) =>
+    value == null ? '' : getSafeSvgStyleNumber(value);
+
 final RegExp _multipleSpacesRegex = RegExp(r'  +');
 final RegExp _dblQuoteRegex = RegExp(r'"');
 
@@ -378,11 +384,11 @@ mixin TextSVGExportMixin on FabricObject {
     final decorationColor = jsTruthy(textDecorationColor)
         ? textDecorationColor
         : self.textDecorationColor;
-    final safeStrokeWidth = getSafeSvgStyleNumber(strokeWidth);
+    final safeStrokeWidth = _safeSvgStyleNumber(strokeWidth);
     final safeFontFamily = getSafeSvgStyleToken(fontFamily);
-    final safeFontSize = getSafeSvgStyleNumber(fontSize);
+    final safeFontSize = _safeSvgStyleNumber(fontSize);
     final safeFontStyle = getSafeSvgStyleToken(fontStyle);
-    final Object? safeFontWeightNumber = getSafeSvgStyleNumber(fontWeight);
+    final Object? safeFontWeightNumber = _safeSvgStyleNumber(fontWeight);
     final Object? safeFontWeight = jsTruthy(safeFontWeightNumber)
         ? safeFontWeightNumber
         : getSafeSvgStyleToken(fontWeight);

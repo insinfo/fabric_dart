@@ -229,7 +229,8 @@ class IText extends ITextClickBehavior {
   /// @param {String} property 'selectionStart' or 'selectionEnd'
   /// @param {Number} index new position of property
   void $updateAndFire(String property, int index) {
-    final current = property == 'selectionStart' ? selectionStart : selectionEnd;
+    final current =
+        property == 'selectionStart' ? selectionStart : selectionEnd;
     if (current != index) {
       $fireSelectionChanged();
       if (property == 'selectionStart') {
@@ -296,9 +297,10 @@ class IText extends ITextClickBehavior {
   /// @param {Number} [selectionStart] Optional index. When not given, current selectionStart is used.
   /// @param {Boolean} [skipWrapping] consider the location for unwrapped lines. useful to manage styles.
   @override
-  CursorLocation get2DCursorLocation([int? selectionStart, bool skipWrapping = false]) {
-    return super
-        .get2DCursorLocation(selectionStart ?? this.selectionStart, skipWrapping);
+  CursorLocation get2DCursorLocation(
+      [int? selectionStart, bool skipWrapping = false]) {
+    return super.get2DCursorLocation(
+        selectionStart ?? this.selectionStart, skipWrapping);
   }
 
   /// @private
@@ -555,9 +557,8 @@ class IText extends ITextClickBehavior {
   void renderSelection(
       web.CanvasRenderingContext2D ctx, CursorBoundaries boundaries) {
     final TextSelection selection = (
-      selectionStart: inCompositionMode
-          ? hiddenTextarea!.selectionStart
-          : selectionStart,
+      selectionStart:
+          inCompositionMode ? hiddenTextarea!.selectionStart : selectionStart,
       selectionEnd:
           inCompositionMode ? hiddenTextarea!.selectionEnd : selectionEnd,
     );
@@ -567,8 +568,7 @@ class IText extends ITextClickBehavior {
   /// Renders drag start text selection
   @override
   void renderDragSourceEffect([web.DragEvent? e]) {
-    final dragStartSelection =
-        draggableTextDelegate.getDragStartSelection()!;
+    final dragStartSelection = draggableTextDelegate.getDragStartSelection()!;
     $renderSelection(
       (canvas! as Canvas).contextTop,
       dragStartSelection,
@@ -635,11 +635,10 @@ class IText extends ITextClickBehavior {
       final drawWidth = boxEnd - boxStart;
       if (inCompositionMode) {
         final compositionColor = this.compositionColor;
-        ctx.fillStyle =
-            (compositionColor != null && compositionColor.isNotEmpty
-                    ? compositionColor
-                    : 'black')
-                .toJS;
+        ctx.fillStyle = (compositionColor != null && compositionColor.isNotEmpty
+                ? compositionColor
+                : 'black')
+            .toJS;
         drawHeight = 1;
         extraTop = lineHeight;
       } else {

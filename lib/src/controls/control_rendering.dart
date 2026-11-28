@@ -97,8 +97,8 @@ void renderSquareControl(
   FabricObject fabricObject,
 ) {
   ctx.save();
-  final props =
-          control.commonRenderProps(ctx, left, top, fabricObject, styleOverride),
+  final props = control.commonRenderProps(
+          ctx, left, top, fabricObject, styleOverride),
       xSize = props.xSize,
       ySize = props.ySize,
       xSizeBy2 = xSize / 2,
@@ -116,4 +116,3 @@ void renderSquareControl(
   }
   ctx.restore();
 }
-
