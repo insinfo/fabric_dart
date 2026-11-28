@@ -1,34 +1,41 @@
 // Port of fabric.js `src/parser/parser.spec.ts`.
+//
+// `rect.constructor` `toHaveProperty('type', X)` → `constructorType == X`
+// (the static `type` is exposed through the instance getter in Dart).
 @TestOn('browser')
 library;
 
+import 'dart:js_interop';
 import 'dart:math' as math;
 
-import 'package:fabric_dart/src/class_registry.dart';
 import 'package:fabric_dart/src/gradient/gradient.dart';
+import 'package:fabric_dart/src/parser/constants.dart';
 import 'package:fabric_dart/src/parser/get_css_rules.dart';
 import 'package:fabric_dart/src/parser/js_compat.dart';
 import 'package:fabric_dart/src/parser/load_svg_from_string.dart';
+import 'package:fabric_dart/src/parser/normalize_attr.dart';
 import 'package:fabric_dart/src/parser/parse_attributes.dart';
 import 'package:fabric_dart/src/parser/parse_font_declaration.dart';
 import 'package:fabric_dart/src/parser/parse_points_attribute.dart';
 import 'package:fabric_dart/src/parser/parse_style_attribute.dart';
+import 'package:fabric_dart/src/parser/parse_style_string.dart';
 import 'package:fabric_dart/src/parser/parse_transform_attribute.dart';
+import 'package:fabric_dart/src/parser/percent.dart';
+import 'package:fabric_dart/src/parser/selector_matches.dart';
+import 'package:fabric_dart/src/shapes/circle.dart';
+import 'package:fabric_dart/src/shapes/ellipse.dart';
 import 'package:fabric_dart/src/shapes/object/fabric_object.dart';
 import 'package:fabric_dart/src/shapes/path.dart';
+import 'package:fabric_dart/src/shapes/polygon.dart';
+import 'package:fabric_dart/src/shapes/polyline.dart';
 import 'package:fabric_dart/src/shapes/rect.dart';
+import 'package:fabric_dart/src/shapes/text/text.dart';
 import 'package:fabric_dart/src/util/misc/cos.dart';
 import 'package:fabric_dart/src/util/misc/sin.dart';
 import 'package:test/test.dart';
 import 'package:web/web.dart' as web;
 
-/// Local copy of `test/utils.ts#createSVGElement`.
-web.Element createSVGElement(String tag,
-    [Map<String, Object> attrs = const {}]) {
-  final el = web.document.createElementNS('http://www.w3.org/2000/svg', tag);
-  attrs.forEach((key, value) => el.setAttribute(key, '$value'));
-  return el;
-}
+import '../support/utils.dart';
 
 web.Element makeElement() => createSVGElement('path', {
       'cx': 101,
@@ -41,12 +48,16 @@ web.Element makeElement() => createSVGElement('path', {
       'stroke-width': 4,
     });
 
+const _LONG_D =
+    'm59.09 7.55c-5.22 1.85-5.74-1.42-5.74-1.42-2.83 1.41-0.97 4.45-0.97 4.45s-2.87-0.21-4.1 2.27c-1.29 2.6-0.15 4.59-0.15 4.59s-2.76 1.75-1.68 4.95c0.72 2.12 2.87 2.97 2.87 2.97-0.26 4.57 1.18 6.79 1.18 6.79s1.79-7.85 1.62-9.05c0 0 3.3-0.66 7.05-2.8 2.53-1.45 4.26-3.15 7.11-3.79 4.33-0.98 5.3 2.16 5.3 2.16s4.01-0.77 5.22 4.8c0.5 2.29 0.71 6.12 0.98 8.45-0.02-0.2 1.49-2.72 1.75-5.28 0.1-0.95 1.54-3.26 1.97-4.99 0.94-3.75-0.29-6.7-0.88-7.58-1.07-1.61-3.61-3.83-5.52-3.51 0.1-2.04-1.51-3.94-3.45-4.59-5.29-1.8-11 1.02-12.56 1.58z';
+
 String _randomOpacity() =>
     (math.Random().nextDouble()).toStringAsFixed(2); // NOSONAR: test opacity.
 
 void main() {
   group('fabric.Parser', () {
     test('parseAttributes', () {
+      expect(parseAttributes, isNotNull);
       final attributeNames =
           'cx cy x y r opacity fill-rule stroke-width transform fill fill-rule'
               .split(' ');
@@ -260,6 +271,7 @@ void main() {
         '<defs><rect id="myrect" width="300" height="100" style="fill:rgb(0,0,255);stroke-width:1;stroke:rgb(0,0,0)"/></defs>';
 
     test('parseSVGFromString id polyfill', () async {
+      expect(loadSVGFromString, isNotNull);
       final loaded = await loadSVGFromString(
           '<?xml version="1.0" standalone="no"?><svg width="100%" height="100%" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">'
           '$useRect<use xlink:href="#myrect" x="50" y="50" ></use></svg>');
@@ -311,6 +323,14 @@ void main() {
       expect(inherited.colorStops, hasLength(2));
       expect(chained.gradientUnits, 'pixels');
       expect(chained.colorStops, hasLength(2));
+    });
+
+    test('parseSVGFromString with xlink:href', () async {
+      expect(loadSVGFromString, isNotNull);
+      final loaded = await loadSVGFromString(
+          '<?xml version="1.0" standalone="no"?><svg width="100%" height="100%" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">'
+          '$useRect<use xlink:href="#myrect" x="50" y="50" ></use></svg>');
+      expect(loaded.objects[0]!.constructorType, 'Rect');
     });
 
     test('parseSVGFromString with href', () async {
@@ -375,6 +395,7 @@ void main() {
     });
 
     test('parseSVGFromString with svg:namespace', () async {
+      expect(loadSVGFromString, isNotNull);
       final loaded = await loadSVGFromString(
           '<?xml version="1.0" standalone="no"?><svg width="100%" height="100%" version="1.1" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">'
           '<svg:defs><svg:rect id="myrect" width="300" height="100" style="fill:rgb(0,0,255);stroke-width:1;stroke:rgb(0,0,0)"/></svg:defs>'
@@ -393,15 +414,25 @@ void main() {
         'Polyline',
         'Text',
       ];
-      for (final tagName in tagNames) {
+      // TS: `module[tagName].fromElement(el, {})`.
+      final fromElement = <String,
+          Future<FabricObject> Function(web.Element, Map<String, dynamic>)>{
+        'Rect': (el, o) => Rect.fromElement(el, o),
+        'Path': (el, o) => Path.fromElement(el, o),
+        'Circle': (el, o) => Circle.fromElement(el, o),
+        'Ellipse': (el, o) => Ellipse.fromElement(el, o),
+        'Polygon': (el, o) => Polygon.fromElement(el, o),
+        'Polyline': (el, o) => Polyline.fromElement(el, o),
+        'Text': (el, o) => FabricText.fromElement(el, o),
+      };
+      final tests = tagNames.map((tagName) async {
         final opacityValue = _randomOpacity();
         final el =
             createSVGElement(tagName.toLowerCase(), {'opacity': opacityValue});
-        final obj = await classRegistry
-            .getSVGClass(tagName.toLowerCase())!
-            .fromElement!(el, {}) as FabricObject;
+        final obj = await fromElement[tagName]!(el, {});
         expect(obj.opacity, parseFloat(opacityValue), reason: tagName);
-      }
+      });
+      await Future.wait(tests);
     });
 
     test('fill-opacity attribute with fill attribute', () async {
@@ -483,6 +514,7 @@ void main() {
     });
 
     test('getCssRule with same selectors', () {
+      expect(getCSSRules, isNotNull);
       final doc = web.document.implementation.createHTMLDocument('');
       final styleElement = doc.createElement('style');
       styleElement.textContent =
@@ -506,7 +538,7 @@ void main() {
           '<polygon id="j" points="50.87 3.55 45.67 12.48 44.86 23.39 47.16 24.88 48.47 21.35 69.12 11.86 78.16 18.16 80.86 24.69 83.14 22.03 82.25 3.55"/>'
           '</clipPath>'
           '<g clip-path="url(#i)">'
-          '<path d="m59.09 7.55c-5.22 1.85-5.74-1.42-5.74-1.42-2.83 1.41-0.97 4.45-0.97 4.45s-2.87-0.21-4.1 2.27z" fill="none" stroke="#402720" stroke-miterlimit="10" stroke-width="2"/>'
+          '<path d="$_LONG_D" fill="none" stroke="#402720" stroke-miterlimit="10" stroke-width="2"/>'
           '</g>'
           '</g>'
           '</svg>');
@@ -518,7 +550,7 @@ void main() {
       final loaded = await loadSVGFromString(
           '<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">'
           '<g clip-path="url(#i)">'
-          '<path d="m59.09 7.55c-5.22 1.85-5.74-1.42-5.74-1.42z" fill="none" stroke="#402720" stroke-miterlimit="10" stroke-width="2"/>'
+          '<path d="$_LONG_D" fill="none" stroke="#402720" stroke-miterlimit="10" stroke-width="2"/>'
           '</g>'
           '</svg>');
       expect(loaded.objects[0]!.getProperty('clipPath'), isNull);
@@ -548,6 +580,88 @@ void main() {
           '<rect width="10" height="10" />'
           '</svg>');
       expect(loaded.objects[0]!.constructorType, 'Image');
+    });
+  });
+
+  // Dart-only checks of small parser helpers written during the port phase
+  // (no TS counterpart); kept here when the aggregated test files were split.
+  group('port extras (sem equivalente TS)', () {
+    test('js_compat parseFloat', () {
+      expect(parseFloat('10px'), 10);
+      expect(parseFloat(' -.5e1abc'), -5);
+      expect(parseFloat('1.'), 1);
+      expect(parseFloat('abc').isNaN, true);
+      expect(parseFloat('Infinity'), double.infinity);
+      expect(parseFloat(null).isNaN, true);
+    });
+    test('js_compat jsNumToString', () {
+      expect(jsNumToString(1.0), '1');
+      expect(jsNumToString(-0.0), '0');
+      expect(jsNumToString(1.5), '1.5');
+      expect(jsNumToString(1e21), '1e+21');
+      expect(jsNumToString(1e-7), '1e-7');
+      expect(jsNumToString(double.nan), 'NaN');
+    });
+    test('normalizeAttr', () {
+      expect(normalizeAttr('cx'), 'left');
+      expect(normalizeAttr('stroke-width'), 'strokeWidth');
+      expect(normalizeAttr('unknown'), 'unknown');
+    });
+    test('parseStyleString', () {
+      final o = <String, dynamic>{};
+      parseStyleString('Fill: red; stroke : blue; ;', o);
+      expect(o, {'fill': 'red', 'stroke': 'blue'});
+    });
+    test('parsePointsAttribute null', () {
+      final points = parsePointsAttribute('1,2 3 4');
+      expect(points.map((p) => [p.x, p.y]).toList(), [
+        [1, 2],
+        [3, 4],
+      ]);
+      expect(parsePointsAttribute(null), isEmpty);
+    });
+    test('parsePercent / isPercent', () {
+      expect(isPercent('50%'), true);
+      expect(isPercent('50'), false);
+      expect(parsePercent('50%'), 0.5);
+      expect(parsePercent('2'), 1);
+      expect(parsePercent(0.3), 0.3);
+      expect(parsePercent(null, 1), 1);
+    });
+    test('selectorMatches', () {
+      final el = web.document.createElementNS(svgNS, 'rect');
+      el.setAttribute('id', 'a');
+      el.setAttribute('class', 'b c');
+      expect(selectorMatches(el, 'rect'), true);
+      expect(selectorMatches(el, 'rect#a'), true);
+      expect(selectorMatches(el, '.c'), true);
+      expect(selectorMatches(el, 'rect.d'), false);
+    });
+    test('parseTransformAttribute basic transforms', () {
+      expect(parseTransformAttribute('translate(10 20)'), [1, 0, 0, 1, 10, 20]);
+      expect(parseTransformAttribute('scale(2)'), [2, 0, 0, 2, 0, 0]);
+      expect(
+          parseTransformAttribute('matrix(1,2,3,4,5,6)'), [1, 2, 3, 4, 5, 6]);
+      expect(parseTransformAttribute(''), [1, 0, 0, 1, 0, 0]);
+      expect(parseTransformAttribute('garbage'), [1, 0, 0, 1, 0, 0]);
+    });
+    test('getCSSRules crude parsing', () {
+      final doc = web.DOMParser().parseFromString(
+          '<svg xmlns="http://www.w3.org/2000/svg"><style>/* c */ .a, rect { fill: red; stroke: blue } @media x { .b { fill: green } }</style></svg>'
+              .toJS,
+          'text/xml');
+      final rules = getCSSRules(doc);
+      expect(rules['.a'], {'fill': 'red', 'stroke': 'blue'});
+      expect(rules['rect'], {'fill': 'red', 'stroke': 'blue'});
+    });
+    test('parseFontDeclaration parses a short font declaration', () {
+      final o = <String, dynamic>{};
+      parseFontDeclaration('italic bold 20px/30 Arial', o);
+      expect(o['fontStyle'], 'italic');
+      expect(o['fontWeight'], 'bold');
+      expect(o['fontSize'], 20);
+      expect(o['lineHeight'], '30');
+      expect(o['fontFamily'], 'Arial');
     });
   });
 }

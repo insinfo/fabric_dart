@@ -80,6 +80,11 @@ TFabricWindow getFabricWindow() => getEnv().window;
 
 /// @returns the config value if defined, fallbacks to the environment value
 double getDevicePixelRatio() => math.max(
-      config.devicePixelRatio ?? getFabricWindow().devicePixelRatio.toDouble(),
+      config.devicePixelRatio ??
+          // TS: `getFabricWindow().devicePixelRatio ?? 1` (the window may be
+          // a mock without the property, so read it as a nullable JS value).
+          ((getFabricWindow() as JSObject)['devicePixelRatio'] as JSNumber?)
+              ?.toDartDouble ??
+          1,
       1,
     );

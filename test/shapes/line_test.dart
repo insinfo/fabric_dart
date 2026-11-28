@@ -7,7 +7,7 @@ import 'package:fabric_dart/src/shapes/object/fabric_object.dart';
 import 'package:fabric_dart/src/util/internals/js_compat.dart' show jsRound;
 import 'package:test/test.dart';
 
-import 'shape_test_utils.dart';
+import '../support/utils.dart';
 
 void main() {
   group('Line', () {
@@ -37,6 +37,11 @@ void main() {
       expect(lineWithoutPoints.get('y1'), 0);
       expect(lineWithoutPoints.get('x2'), 0);
       expect(lineWithoutPoints.get('y2'), 0);
+    });
+
+    test('has complexity function', () {
+      final line = Line();
+      expect(line.complexity, isA<Function>());
     });
 
     test('generates SVG correctly', () {

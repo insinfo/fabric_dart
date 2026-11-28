@@ -178,6 +178,20 @@ bool _truthy(Object? value) {
 
 bool _isFiller(Object? value) => value is Gradient || value is Pattern;
 
+/// PORT NOTE: TS stores whatever value is assigned to a numeric property and
+/// coerces it later with `Number(value)` (e.g. `getSafeSvgStyleNumber`), so an
+/// unparsable string behaves as `NaN`. Dart fields are typed, so strings are
+/// coerced on assignment with the same JS `Number()` semantics (instead of
+/// silently falling back to a default) to keep that observable behavior.
+double _jsNumber(Object? value, double fallback) {
+  if (value is String) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return 0;
+    return double.tryParse(trimmed) ?? double.nan;
+  }
+  return toDouble(value, fallback);
+}
+
 /// Root object class from which all 2d shape classes inherit from
 /// @see {@link http://fabric5.fabricjs.com/fabric-intro-part-1#objects}
 ///
@@ -480,7 +494,7 @@ class BaseFabricObject extends ObjectGeometry {
         minScaleLimit = toDouble(value);
         break;
       case 'opacity':
-        opacity = toDouble(value, 1);
+        opacity = _jsNumber(value, 1);
         break;
       case 'paintFirst':
         paintFirst = (value ?? FILL) as String;
@@ -495,10 +509,12 @@ class BaseFabricObject extends ObjectGeometry {
         stroke = value;
         break;
       case 'strokeDashArray':
-        strokeDashArray = toDoubleListOrNull(value);
+        strokeDashArray = value is List
+            ? value.map((e) => _jsNumber(e, 0)).toList()
+            : toDoubleListOrNull(value);
         break;
       case 'strokeDashOffset':
-        strokeDashOffset = toDouble(value);
+        strokeDashOffset = _jsNumber(value, 0);
         break;
       case 'strokeLineCap':
         strokeLineCap = (value ?? 'butt') as String;
@@ -507,7 +523,7 @@ class BaseFabricObject extends ObjectGeometry {
         strokeLineJoin = (value ?? 'miter') as String;
         break;
       case 'strokeMiterLimit':
-        strokeMiterLimit = toDouble(value, 4);
+        strokeMiterLimit = _jsNumber(value, 4);
         break;
       case 'globalCompositeOperation':
         globalCompositeOperation = (value ?? 'source-over') as String;

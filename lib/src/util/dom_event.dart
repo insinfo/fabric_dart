@@ -1,6 +1,7 @@
 // Port of fabric.js `src/util/dom_event.ts`.
 
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
 
@@ -19,8 +20,14 @@ const List<String> _touchEvents = ['touchstart', 'touchmove', 'touchend'];
       return (clientX: touch.clientX, clientY: touch.clientY);
     }
   }
-  final mouse = event as web.MouseEvent;
-  return (clientX: mouse.clientX, clientY: mouse.clientY);
+  // PORT NOTE: read the properties dynamically: a generic `Event` (e.g. a
+  // `drop`/`mouseenter` created with `createEvent('HTMLEvents')`) has no
+  // `clientX`/`clientY`; in JS they read `undefined` and the pointer is `NaN`
+  // instead of throwing a type error.
+  final obj = event as JSObject;
+  num read(String name) =>
+      (obj.getProperty<JSAny?>(name.toJS).dartify() as num?) ?? double.nan;
+  return (clientX: read('clientX'), clientY: read('clientY'));
 }
 
 /// TS: `getPointer(event: TPointerEvent): Point`

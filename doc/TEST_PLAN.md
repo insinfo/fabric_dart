@@ -126,3 +126,24 @@ Regras:
 | 175 | util/path/index.fuzz.spec.ts | test/util/path/index_fuzz_test.dart |
 | 202 | util/path/index.spec.ts | test/util/path/index_test.dart |
 | 127 | util/typeAssertions.spec.ts | test/util/type_assertions_test.dart |
+
+## Instruções para os subagentes da fase de testes
+
+1. Para cada spec do seu lote: leia o TS inteiro (e o `__snapshots__/<Spec>.snap` se houver) e crie/complete o
+   arquivo Dart mapeado acima. **Todos** os `it`/`test` e **todas** as linhas de `it.each`/`describe.each` devem
+   existir em Dart, com o mesmo nome (para `each`, gere um `test` por linha com o nome interpolado).
+2. Arquivos de teste já existentes (escritos na fase de port) devem ser reaproveitados: mova o conteúdo para o
+   caminho mapeado e complete o que falta. Arquivos agregados fora do mapeamento que pertencem ao seu lote devem ser
+   desmembrados nos arquivos mapeados e então apagados.
+3. Rode `dart test -p chrome <seus arquivos>`. Teste falhando = provável bug do port:
+   - compare a implementação Dart com o TS original e corrija a **biblioteca** (`lib/`), não o teste;
+   - edições em `lib/` devem ser **mínimas e cirúrgicas** (ferramenta Edit, nunca reescrever o arquivo inteiro),
+     pois outros 8 agentes editam `lib/` ao mesmo tempo: **releia o trecho imediatamente antes de editar**;
+   - após editar `lib/`, rode `dart analyze lib` e só prossiga com 0 erros;
+   - mantenha as convenções de `doc/PORTING_GUIDE.md` (nomes `$x`, getProperty/setProperty, etc.).
+4. Diferenças legítimas de plataforma (ex.: jsdom/node-canvas vs Chrome real, arredondamento de anti-aliasing)
+   podem ajustar o valor esperado **somente** com comentário `// PORT NOTE:` explicando a evidência. `skip:` só para
+   casos genuinamente inaplicáveis (API exclusiva de Node/vitest), com motivo.
+5. Não faça commits git. Não edite arquivos de teste de outros lotes. Não adicione dependências.
+6. Relatório final: tabela por spec (casos TS / casos Dart / skips com motivo / passando), lista de bugs da `lib`
+   corrigidos (arquivo + causa + correção) e problemas não resolvidos.

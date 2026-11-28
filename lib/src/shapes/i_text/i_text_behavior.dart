@@ -261,7 +261,7 @@ abstract class ITextBehavior extends FabricText {
 
   /// Initializes all the interactive behavior of IText
   ///
-  /// PORT NOTE: TS binds `_tick`, `_onTickComplete` and
+  /// PORT NOTE: TS binds `_tick` (`$tick`), `_onTickComplete` and
   /// `updateSelectionOnMouseMove` to `this`; Dart tear-offs are already bound.
   void initBehavior() {}
 
@@ -303,29 +303,29 @@ abstract class ITextBehavior extends FabricText {
   }
 
   /// changes the cursor from visible to invisible
-  void _tick([double? delay]) {
+  void $tick([double? delay]) {
     _currentTickState = $animateCursor(
       toValue: 0,
       duration: cursorDuration / 2,
       delay: math.max(delay ?? 0, 100),
-      onComplete: (_, __, ___) => _onTickComplete(),
+      onComplete: (_, __, ___) => $onTickComplete(),
     );
   }
 
   /// Changes the cursor from invisible to visible
-  void _onTickComplete() {
+  void $onTickComplete() {
     _currentTickCompleteState?.abort();
     _currentTickCompleteState = $animateCursor(
       toValue: 1,
       duration: cursorDuration,
-      onComplete: (_, __, ___) => _tick(),
+      onComplete: (_, __, ___) => $tick(),
     );
   }
 
   /// Initializes delayed cursor
   void initDelayedCursor([bool restart = false]) {
     abortCursorAnimation();
-    _tick(restart ? 0 : cursorDelay);
+    $tick(restart ? 0 : cursorDelay);
   }
 
   /// Aborts cursor animation, clears all timeouts and clear textarea context if necessary
@@ -544,7 +544,7 @@ abstract class ITextBehavior extends FabricText {
     $setEditingProps();
     _textBeforeEdit = text;
 
-    _tick();
+    $tick();
   }
 
   /// called by {@link Canvas#textEditingManager}

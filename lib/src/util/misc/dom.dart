@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
 
@@ -13,7 +14,9 @@ import '../internals/console.dart';
 /// @return {CanvasElement} initialized canvas element
 web.HTMLCanvasElement createCanvasElement() {
   final element = getFabricDocument().createElement('canvas');
-  if (!element.isA<web.HTMLCanvasElement>()) {
+  // TS: `typeof element.getContext === 'undefined'` (duck typing, so that
+  // canvases created by another realm's document, e.g. an iframe, pass).
+  if (!(element as JSObject).has('getContext')) {
     throw FabricError('Failed to create `canvas` element');
   }
   return element as web.HTMLCanvasElement;

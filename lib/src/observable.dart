@@ -148,7 +148,8 @@ class Observable {
   }
 
   /// TS `off({ 'event:name': handler, ... })`.
-  void offMany(Map<String, TEventCallback> handlers) {
+  /// A `null` handler removes every listener of that event (TS `undefined`).
+  void offMany(Map<String, TEventCallback?> handlers) {
     handlers.forEach((eventName, handler) {
       $removeEventListener(eventName, handler);
     });

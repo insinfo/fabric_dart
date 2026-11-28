@@ -9,6 +9,7 @@ import 'package:fabric_dart/src/env/index.dart';
 import 'package:fabric_dart/src/filters/brightness.dart';
 import 'package:fabric_dart/src/filters/canvas2d_filter_backend.dart';
 import 'package:fabric_dart/src/filters/filter_backend.dart';
+import 'package:fabric_dart/src/filters/typedefs.dart';
 import 'package:fabric_dart/src/filters/web_gl_filter_backend.dart';
 import 'package:fabric_dart/src/util/misc/dom.dart';
 import 'package:test/test.dart';
@@ -20,9 +21,24 @@ void main() {
       config.restoreDefaults();
     });
 
-    test('initFilterBackend exists', () {
-      expect(initFilterBackend, isA<Function>());
+    test('types shader cache entries as possibly missing', () {
+      // PORT NOTE: TS checks the type with `expectTypeOf`; in Dart a
+      // `Map<String, TWebGLProgramCacheItem>` lookup is statically
+      // `TWebGLProgramCacheItem?`, which this assignment proves at compile time.
+      final TProgramCache cache = {};
+      final TWebGLProgramCacheItem? entry = cache['missing'];
+      expect(entry, isNull);
     });
+
+    test('initFilterBackend exists', () {
+      expect(initFilterBackend, isA<Function>(),
+          reason: 'initFilterBackend is a function');
+    });
+
+    test('initFilterBackend node', () {
+      expect(initFilterBackend(), isA<Canvas2dFilterBackend>(),
+          reason: 'should init 2d backend on node');
+    }, skip: 'jsdom/node only (context.skip(!isJSDOM())); tests run in Chrome');
 
     test('initFilterBackend browser', () {
       expect(config.enableGLFiltering, isTrue,

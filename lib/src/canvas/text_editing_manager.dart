@@ -16,6 +16,12 @@ class TextEditingManager {
   ITextBehavior? _target;
   VoidFunction? _$$disposer;
 
+  /// TS `private targets` (read access for tests/inspection).
+  List<ITextBehavior> get targets => _targets;
+
+  /// TS `private target` (read access for tests/inspection).
+  ITextBehavior? get target => _target;
+
   TextEditingManager(Canvas canvas) {
     final JSFunction cb = ((web.Event _) {
       final activeObject = canvas.getActiveObject();

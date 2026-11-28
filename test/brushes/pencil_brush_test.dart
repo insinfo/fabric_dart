@@ -9,7 +9,7 @@ import 'package:fabric_dart/src/shapes/path.dart';
 import 'package:fabric_dart/src/util/path/index.dart';
 import 'package:test/test.dart';
 
-import '../shapes/shape_test_utils.dart';
+import '../support/utils.dart';
 
 void main() {
   group('PencilBrush', () {
@@ -167,8 +167,17 @@ void main() {
 
           expect(fireBeforePathCreatedEvent, isTrue);
           expect(firePathCreatedEvent, isTrue);
-          expect(added, isA<Path>());
-          expect((added! as Path).path.length, 4, reason: 'path has 4 steps');
+          expect(added, isA<Path>(), reason: 'a path is added');
+          // snapshot (identical for both retina settings)
+          expect(
+              (added! as Path).path.map((c) => c.toList()).toList(),
+              equals([
+                ['M', 9.999, 9.999],
+                ['Q', 10, 10, 12.5, 12.5],
+                ['Q', 15, 15, 17.5, 17.5],
+                ['L', 20, 20],
+              ]));
+          expect((added! as Path).path.length, 4, reason: 'path has 6 steps');
         });
       });
     }

@@ -4,12 +4,13 @@ library;
 
 import 'package:fabric_dart/src/constants.dart' show VERSION;
 import 'package:fabric_dart/src/gradient/gradient.dart';
+import 'package:fabric_dart/src/parser/load_svg_from_string.dart';
 import 'package:fabric_dart/src/pattern/pattern.dart';
 import 'package:fabric_dart/src/shapes/object/fabric_object.dart';
 import 'package:fabric_dart/src/shapes/rect.dart';
 import 'package:test/test.dart';
 
-import 'shape_test_utils.dart';
+import '../support/utils.dart';
 
 final Map<String, dynamic> REFERENCE_RECT =
     createReferenceObject('Rect', {'rx': 0, 'ry': 0});
@@ -212,6 +213,20 @@ void main() {
       expect(rect.toObject(), equals({'type': 'Rect', ...options}));
     });
 
+    test('paintFirst life cycle', () async {
+      const svg =
+          '<svg><rect x="10" y="10" height="50" width="55" fill="red" stroke="blue" paint-order="stroke" /></svg>';
+      final objects = (await loadSVGFromString(svg)).objects;
+      final rect = objects[0];
+      expect(rect, isNotNull);
+      final rectObject = rect!.toObject();
+      final rectSvg = rect.toSVG();
+      expect(rect.paintFirst, 'stroke');
+      expect(rectObject['paintFirst'], 'stroke');
+      expect(rectSvg, contains('paint-order="stroke"'));
+    });
+
+    // Dart-only (no TS counterpart): kept from the port phase.
     test('rx/ry are mirrored when only one is set', () {
       expect(Rect({'rx': 5}).ry, 5);
       expect(Rect({'ry': 7}).rx, 7);

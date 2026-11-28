@@ -4,7 +4,9 @@ library;
 
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
+import 'package:fabric_dart/src/canvas/static_canvas.dart';
 import 'package:fabric_dart/src/pattern/pattern.dart';
 import 'package:fabric_dart/src/shapes/rect.dart';
 import 'package:fabric_dart/src/typedefs.dart';
@@ -49,7 +51,9 @@ void main() {
     });
 
     test('converts to object correctly', () {
-      final object = createPattern().toObject();
+      final pattern = createPattern();
+      expect(pattern.toObject, isA<Function>());
+      final object = pattern.toObject();
       expect((object['source'] as String).indexOf('fixtures/greyfloral.png'),
           greaterThan(-1));
       expect(object['repeat'], 'repeat');
@@ -85,18 +89,19 @@ void main() {
 
     test('produces pattern with toLive', () {
       final pattern = createPattern();
-      final canvas =
-          web.document.createElement('canvas') as web.HTMLCanvasElement;
-      final ctx = canvas.getContext('2d') as web.CanvasRenderingContext2D;
-      final created = pattern.toLive(ctx);
-      expect(created, isNotNull);
+      final canvas = StaticCanvas(null, {'enableRetinaScaling': false});
+      final patternHTML = canvas.contextContainer!.createPattern(img, 'repeat');
+      expect(pattern.toLive, isA<Function>());
+      final created = pattern.toLive(canvas.contextContainer!);
+      expect(created!.toString(), patternHTML!.toString());
       expect(created.isA<web.CanvasPattern>(), true);
     });
 
     test('serializes and deserializes correctly with image source', () async {
       final obj = createPattern().toObject();
       final patternDeserialized = await Pattern.fromObject(obj);
-      expect(patternDeserialized.source, isNotNull);
+      // TS: `typeof patternDeserialized.source === 'object'`.
+      expect(patternDeserialized.source, isA<JSObject>());
       expect(patternDeserialized.repeat, 'repeat');
     });
 
@@ -151,16 +156,24 @@ void main() {
       expect(obj.fill, isA<Pattern>());
     });
 
-    test('attribute injection escapes correctly the src', () {
-      // PORT NOTE: vitest mocks the `src` getter; here a canvas-free image
-      // with an attribute-breaking src is used instead.
-      final source = web.document.createElement('img') as web.HTMLImageElement;
-      source.width = 10;
-      source.height = 10;
-      source.src = 'x"><svg onload=alert(1)>';
-      final pattern = Pattern({'source': source});
-      final svg = pattern.toSVG(TSize(width: 100, height: 100));
-      expect(svg, isNot(contains('"><svg')));
+    group('attribute injection', () {
+      test('escapes correctly the src', () {
+        final source =
+            web.document.createElement('img') as web.HTMLImageElement;
+        source.width = 10;
+        source.height = 10;
+        // TS: `vi.spyOn(source, 'src', 'get').mockReturnValue(...)`, emulated
+        // with an own `src` getter defined on the element.
+        final descriptor = JSObject()
+          ..['get'] = (() => '"><svg onload=alert(1)>'.toJS).toJS
+          ..['configurable'] = true.toJS;
+        (globalContext['Object']! as JSObject)
+            .callMethod('defineProperty'.toJS, source, 'src'.toJS, descriptor);
+        final pattern = Pattern({'source': source});
+        final svg = pattern.toSVG(TSize(width: 100, height: 100));
+        expect(svg,
+            contains('xlink:href="&quot;&gt;&lt;svg onload=alert(1)&gt;"'));
+      });
     });
   });
 }

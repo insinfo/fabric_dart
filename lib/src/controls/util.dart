@@ -114,10 +114,12 @@ Point _normalizePoint(
 /// @param {number} x
 /// @param {number} y
 /// @return {Fabric.Point} the normalized point
+/// PORT NOTE: origins are nullable because TS callers may pass `undefined`
+/// (handled by `normalizePoint`, which then uses `left`/`top`).
 Point getLocalPoint(
   Transform transform,
-  TOriginX originX,
-  TOriginY originY,
+  TOriginX? originX,
+  TOriginY? originY,
   double x,
   double y,
 ) {

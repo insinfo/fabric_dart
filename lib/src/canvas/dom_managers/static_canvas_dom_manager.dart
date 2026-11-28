@@ -25,7 +25,7 @@ class StaticCanvasDOMManager {
   /// Keeps a copy of the canvas style before setting retina scaling and other potions
   /// in order to return it to original state on dispose
   /// @type string
-  String? _originalCanvasStyle;
+  String? $originalCanvasStyle;
 
   /// PORT NOTE: TS `delete this.lower` on dispose -> nullable here.
   /// Use [lower] (non null) in normal code paths.
@@ -60,7 +60,7 @@ class StaticCanvasDOMManager {
         'Trying to initialize a canvas that has already been initialized. Did you forget to dispose the canvas?',
       );
     }
-    _originalCanvasStyle = el.style.cssText;
+    $originalCanvasStyle = el.style.cssText;
     el.setAttribute('data-fabric', 'main');
     el.classList.add('lower-canvas');
     return el;
@@ -75,8 +75,8 @@ class StaticCanvasDOMManager {
     // restore canvas size to original size in case retina scaling was applied
     el.setAttribute('width', jsNumberToString(width));
     el.setAttribute('height', jsNumberToString(height));
-    el.style.cssText = _originalCanvasStyle ?? '';
-    _originalCanvasStyle = null;
+    el.style.cssText = $originalCanvasStyle ?? '';
+    $originalCanvasStyle = null;
   }
 
   void setDimensions(TSize size, double retinaScaling) {

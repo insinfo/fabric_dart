@@ -32,23 +32,39 @@ void main() {
 
     test('fromObject', () async {
       final shadow = await Shadow.fromObject({'color': 'red', 'offsetX': 10});
-      expect(shadow.toObject(), {
-        'color': 'red',
+      // Snapshot `Shadow > fromObject 1/2`: Shadow does not look like a
+      // FabricObject (no `render`), so the raw own properties are snapshotted
+      // and `includeDefaultValues: false` has no effect on the 2nd snapshot.
+      Map<String, dynamic> snapshotOf(Shadow s) => objectSnapshot({
+            for (final key in const [
+              'affectStroke',
+              'blur',
+              'color',
+              'id',
+              'includeDefaultValues',
+              'nonScaling',
+              'offsetX',
+              'offsetY',
+            ])
+              key: s.getProperty(key),
+          });
+      const expected = {
+        'affectStroke': false,
         'blur': 0,
+        'color': 'red',
+        'id': 0,
+        'includeDefaultValues': true,
+        'nonScaling': false,
         'offsetX': 10,
         'offsetY': 0,
-        'affectStroke': false,
-        'nonScaling': false,
-        'type': 'shadow',
-      });
-      shadow.includeDefaultValues = false;
-      expect(
-          shadow.toObject(), {'color': 'red', 'offsetX': 10, 'type': 'shadow'});
+      };
+      expect(snapshotOf(shadow), expected);
+      expect(snapshotOf(shadow), expected);
     });
 
     test('constructor', () {
       final shadow = Shadow();
-      expect(shadow, isA<Shadow>());
+      expect(shadow, isA<Shadow>(), reason: 'should inherit from Shadow');
     });
 
     test('initializing with object', () {
@@ -189,7 +205,8 @@ void main() {
     });
 
     test('toString', () {
-      expect(Shadow().toString(), '0px 0px 0px rgb(0,0,0)');
+      final shadow = Shadow();
+      expect(shadow.toString(), '0px 0px 0px rgb(0,0,0)');
     });
 
     test('toObject', () {
@@ -202,6 +219,7 @@ void main() {
 
     test('clone with affectStroke', () {
       final shadow = Shadow({'affectStroke': true, 'blur': 5});
+      expect(shadow.toObject, isA<Function>());
       final object = shadow.toObject(),
           shadow2 = Shadow(object),
           object2 = shadow2.toObject();
@@ -218,6 +236,12 @@ void main() {
       shadow.offsetX = 15;
       expect(jsonEncode(shadow.toObject()),
           '{"color":"red","offsetX":15,"type":"shadow"}');
+    });
+
+    test('fromObject', () async {
+      return Shadow.fromObject({'color': 'red', 'offsetX': 15}).then((shadow) {
+        expect(shadow, isA<Shadow>());
+      });
     });
 
     test('toSVG', () {
@@ -277,8 +301,9 @@ void main() {
     });
 
     test('fromObject is a promise', () {
-      final future = Shadow.fromObject({});
-      expect(future, isA<Future<Shadow>>());
+      final promise = Shadow.fromObject({});
+      expect(promise.then, isNotNull);
+      expect(promise, isA<Future<Shadow>>());
     });
   });
 }

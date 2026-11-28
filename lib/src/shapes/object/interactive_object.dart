@@ -367,9 +367,12 @@ class InteractiveFabricObject extends BaseFabricObject {
             value == null ? null : Map<String, bool>.from(value as Map);
         break;
       case 'controls':
+        // TS assigns the very same object (controls can be shared).
         controls = value == null
             ? <String, Control>{}
-            : Map<String, Control>.from(value as Map);
+            : value is Map<String, Control>
+                ? value
+                : Map<String, Control>.from(value as Map);
         break;
       case 'isMoving':
         isMoving = value as bool?;

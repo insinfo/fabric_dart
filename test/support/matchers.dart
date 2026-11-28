@@ -146,3 +146,9 @@ class _SameImageMatcher extends Matcher {
 Matcher listCloseTo(List<num> expected, [num delta = 1e-10]) =>
     pairwiseCompare<num, num>(
         expected, (e, a) => (e - a).abs() <= delta, 'close to (±$delta)');
+
+/// TS `expect(point).toEqual(new Point(x, y))`: exact `x`/`y` equality
+/// (`Point` has no `==` in the port).
+Matcher equalsPoint(num x, num y) => isA<Object>()
+    .having((p) => (p as dynamic).x, 'x', equals(x))
+    .having((p) => (p as dynamic).y, 'y', equals(y));

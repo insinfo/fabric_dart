@@ -7,7 +7,7 @@ import 'package:fabric_dart/src/shapes/circle.dart';
 import 'package:fabric_dart/src/shapes/object/fabric_object.dart';
 import 'package:test/test.dart';
 
-import 'shape_test_utils.dart';
+import '../support/utils.dart';
 
 final Map<String, dynamic> REFERENCE_CIRCLE = createReferenceObject('Circle', {
   'radius': 0,

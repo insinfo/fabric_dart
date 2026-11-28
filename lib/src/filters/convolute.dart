@@ -198,7 +198,12 @@ class Convolute extends BaseFilter {
   void setProperty(String key, Object? value) {
     switch (key) {
       case 'opaque':
-        opaque = value == true;
+        // TS keeps any value and only reads it as truthy (`opaque ? 1 : 0`).
+        opaque = value is num
+            ? value != 0 && !value.isNaN
+            : value is String
+                ? value.isNotEmpty
+                : value != null && value != false;
         break;
       case 'matrix':
         matrix = toDoubleList(value);

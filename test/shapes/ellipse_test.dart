@@ -8,7 +8,7 @@ import 'package:fabric_dart/src/shapes/object/fabric_object.dart';
 import 'package:test/test.dart';
 
 import '../support/matchers.dart';
-import 'shape_test_utils.dart';
+import '../support/utils.dart';
 
 final Map<String, dynamic> REFERENCE_ELLIPSE =
     createReferenceObject('Ellipse', {'rx': 0, 'ry': 0});

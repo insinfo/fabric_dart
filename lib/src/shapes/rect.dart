@@ -42,6 +42,16 @@ class Rect extends FabricObject {
   @override
   List<String> get constructorCacheProperties => Rect.cacheProperties;
 
+  /// TS: inherited `static customProperties`. Assigning `Rect.customProperties`
+  /// in TS creates an own static that shadows the inherited one; reading it
+  /// before that returns the base class list.
+  static List<String>? _customProperties;
+  static List<String> get customProperties =>
+      _customProperties ?? FabricObject.customProperties;
+  static set customProperties(List<String> value) => _customProperties = value;
+  @override
+  List<String> get constructorCustomProperties => Rect.customProperties;
+
   static Map<String, dynamic> ownDefaults = rectDefaultValues;
   @override
   Map<String, dynamic> get constructorOwnDefaults => Rect.ownDefaults;

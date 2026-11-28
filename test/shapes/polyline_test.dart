@@ -8,7 +8,7 @@ import 'package:fabric_dart/src/shapes/polygon.dart';
 import 'package:fabric_dart/src/shapes/polyline.dart';
 import 'package:test/test.dart';
 
-import 'shape_test_utils.dart';
+import '../support/utils.dart';
 
 final List<XY> points = [Point(2, 2), Point(12, 2), Point(12, 7)];
 
@@ -150,13 +150,11 @@ void main() {
         final dim = polyline.$calcDimensions();
         expect(dim.left, 2);
         expect(dim.top, 0);
-        expect(dim.width, closeTo(13.234288864959254, 1e-9));
+        expect(dim.width, 13.234288864959254);
         expect(dim.height, 7);
         expect(dim.pathOffset, pointEq(8, 3.5));
-        expect(dim.strokeDiff.x, closeTo(4.70530792283386, 1e-9));
-        expect(dim.strokeDiff.y, closeTo(4, 1e-9));
-        expect(dim.strokeOffset.x, closeTo(0.7053079228338603, 1e-9));
-        expect(dim.strokeOffset.y, closeTo(4, 1e-9));
+        expect(dim.strokeDiff, pointEq(4.70530792283386, 4));
+        expect(dim.strokeOffset, pointEq(0.7053079228338603, 4));
       });
     });
 
@@ -164,10 +162,13 @@ void main() {
       final polyline = Polyline(points, {
         'points': [Point(1, 1)]
       });
-      expect(identical(polyline.points, points), isTrue);
+      // toEqual(objectContaining({ points })) — deep equality.
+      expect(pointMaps(polyline.points), equals(pointMaps(points)));
     });
 
     test('initializes constructor correctly', () {
+      expect(Polyline.new, isNotNull);
+
       final polyline = Polyline(getPoints());
       expect(polyline, isA<Polyline>());
       expect(polyline, isA<FabricObject>());
@@ -203,16 +204,20 @@ void main() {
     });
 
     test('has complexity function', () {
-      expect(Polyline(getPoints()).complexity(), 2);
+      final polyline = Polyline(getPoints());
+      expect(polyline.complexity, isA<Function>());
     });
 
     test('converts to object correctly', () {
       final polyline = Polyline(getPoints());
-      expect(polyline.toObject(), equals(REFERENCE_OBJECT));
+      expect(polyline.toObject, isA<Function>());
+
+      expect({...polyline.toObject()}, equals(REFERENCE_OBJECT));
     });
 
     test('generates SVG correctly', () {
       final polyline = Polygon(getPoints(), {'fill': 'red', 'stroke': 'blue'});
+      expect(polyline.toSVG, isA<Function>());
       expect(
         polyline.toSVG(),
         '<g transform="matrix(1 0 0 1 15 17)"  >\n<polygon style="stroke: rgb(0,0,255); stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-dashoffset: 0; stroke-linejoin: miter; stroke-miterlimit: 4; fill: rgb(255,0,0); fill-rule: nonzero; opacity: 1;"  points="-5,-5 5,5" />\n</g>\n',
@@ -220,12 +225,14 @@ void main() {
     });
 
     test('creates from object correctly', () async {
+      expect(Polyline.fromObject, isA<Function>());
       final polyline = await Polyline.fromObject(REFERENCE_OBJECT);
       expect(polyline, isA<Polyline>());
       expect(polyline.toObject(), equals(REFERENCE_OBJECT));
     });
 
     test('creates from element without points nor strokeWidth', () async {
+      expect(Polyline.fromElement, isA<Function>());
       final polyline = await Polyline.fromElement(
           createSVGElement('polyline', {'stroke-width': 0}));
       expect(

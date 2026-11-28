@@ -28,6 +28,12 @@ void main() {
             getFabricDocument().createElement('p') as web.HTMLParagraphElement;
         el.appendChild(getFabricDocument().createTextNode('foo'));
         el.onselectstart = ((web.Event _) => 'fail'.toJS).toJS;
+        expect(
+          (el.onselectstart!.callAsFunction(null, web.Event('selectstart'))
+                  as JSString)
+              .toDart,
+          'fail',
+        );
         makeElementUnselectable(el);
         final handler = el.onselectstart;
         expect(handler, isNotNull);
@@ -36,6 +42,7 @@ void main() {
       });
     });
 
+    // Extra checks written during the port phase (not in the TS spec).
     test('setCSSDimensions skips falsy values and adds px to numbers', () {
       final el = getFabricDocument().createElement('div') as web.HTMLDivElement;
       setCSSDimensions(el, CSSDimensions(width: 100, height: '50%'));

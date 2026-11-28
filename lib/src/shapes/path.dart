@@ -423,9 +423,15 @@ TSimplePathData toPathData(Object? value) {
   if (value is! List) return <TSimpleParsedCommand>[];
   return value.map<TSimpleParsedCommand>((cmd) {
     final list = cmd as List;
+    // PORT NOTE: serialized paths may carry `null` arguments (e.g.
+    // `['z', null]`, that JS ignores); they can't be held by the non-null
+    // command list, so they are dropped.
     return <Object>[
       for (var i = 0; i < list.length; i++)
-        i == 0 ? list[i] as Object : (list[i] as num).toDouble(),
+        if (i == 0)
+          list[i] as Object
+        else if (list[i] != null)
+          (list[i] as num).toDouble(),
     ];
   }).toList();
 }

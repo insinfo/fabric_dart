@@ -57,9 +57,14 @@ bool _movePathPoint(
 
   final anchorCommand =
       path[(commandIndex > 0 ? commandIndex : path.length) - 1];
+  // PORT NOTE: the anchor command may be shorter than `pointIndex + 1` (e.g.
+  // a previous `M` command for a `C` end point). In JS that reads `undefined`
+  // and `new Point(undefined, undefined)` falls back to the defaults `0, 0`.
+  double anchorCoord(int index) =>
+      index < anchorCommand.length ? _cmdNum(anchorCommand, index) : 0;
   final anchorPoint = Point(
-    _cmdNum(anchorCommand, pointIndex),
-    _cmdNum(anchorCommand, pointIndex + 1),
+    anchorCoord(pointIndex),
+    anchorCoord(pointIndex + 1),
   );
 
   final anchorPointInParentPlane =

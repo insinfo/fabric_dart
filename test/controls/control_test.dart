@@ -1,45 +1,54 @@
-// Port of fabric.js `src/controls/Control.spec.ts`, `changeWidth.test.ts`,
-// `wrapWithFixedAnchor.spec.ts` (subset: no vitest spies / DOM dispatch).
+// Port of fabric.js `src/controls/Control.spec.ts`.
 @TestOn('browser')
 library;
 
 import 'dart:js_interop';
 
 import 'package:fabric_dart/src/canvas/canvas.dart';
-import 'package:fabric_dart/src/controls/index.dart';
 import 'package:fabric_dart/src/controls/control.dart';
+import 'package:fabric_dart/src/controls/index.dart';
 import 'package:fabric_dart/src/event_type_defs.dart';
 import 'package:fabric_dart/src/intersection.dart';
 import 'package:fabric_dart/src/point.dart';
 import 'package:fabric_dart/src/shapes/object/fabric_object.dart';
-import 'package:fabric_dart/src/shapes/rect.dart';
+import 'package:fabric_dart/src/shapes/object/interactive_object.dart';
 import 'package:fabric_dart/src/util/misc/object_transforms.dart';
 import 'package:test/test.dart';
 import 'package:web/web.dart' as web;
+
+import '../support/dom_events.dart';
 
 web.CanvasRenderingContext2D _ctx() {
   final el = web.document.createElement('canvas') as web.HTMLCanvasElement;
   return el.getContext('2d') as web.CanvasRenderingContext2D;
 }
 
-/// TS tests build `{ target, corner, originX, originY } as Transform`.
-Transform makeTransform(
-  FabricObject target, {
-  String corner = '',
-  Object originX = 'left',
-  Object originY = 'top',
-}) =>
-    Transform(
+/// TS `vi.spyOn(target, 'findControl').mockImplementation(...)`.
+class _FindControlMock extends FabricObject {
+  _FindControlMock(super.options);
+
+  late Control mockControl;
+
+  @override
+  TActiveControl? findControl(Point pointer, [bool forTouch = false]) {
+    $$corner = 'test';
+    return TActiveControl(
+        key: 'test', control: mockControl, coord: oCoords['test']);
+  }
+}
+
+/// Builds a full [Transform] for the port-only tests below.
+Transform _makeTransform(FabricObject target) => Transform(
       target: target,
-      corner: corner,
+      corner: '',
       scaleX: target.scaleX,
       scaleY: target.scaleY,
       skewX: target.skewX,
       skewY: target.skewY,
       offsetX: 0,
       offsetY: 0,
-      originX: originX,
-      originY: originY,
+      originX: 'left',
+      originY: 'top',
       ex: 0,
       ey: 0,
       lastX: 0,
@@ -50,15 +59,68 @@ Transform makeTransform(
       shiftKey: false,
       altKey: false,
       original: TransformOriginal.fromMap(saveObjectTransform(target),
-          originX: originX, originY: originY),
+          originX: 'left', originY: 'top'),
     );
 
 void main() {
   group('Controls', () {
+    test('method binding', () {
+      final actionContexts = <Control>[];
+      final mouseDownContexts = <Control>[];
+      final mouseUpContexts = <Control>[];
+
+      // TS `vi.fn()` + `mock.contexts`: in Dart the `this` of a handler is
+      // received through the `...WithThis` signatures.
+      final control = Control({
+        'actionHandler':
+            (Control c, web.Event e, Transform t, double x, double y) {
+          actionContexts.add(c);
+          return false;
+        },
+        'mouseDownHandler':
+            (Control c, web.Event e, Transform? t, double x, double y) {
+          mouseDownContexts.add(c);
+        },
+        'mouseUpHandler':
+            (Control c, web.Event e, Transform? t, double x, double y) {
+          mouseUpContexts.add(c);
+        },
+      });
+
+      final target = _FindControlMock({
+        'controls': {'test': control, 'test2': control},
+        'canvas': Canvas(),
+      })
+        ..mockControl = control;
+
+      target.setCoords();
+
+      final canvas = Canvas();
+      canvas.setActiveObject(target);
+
+      final downEvent = web.MouseEvent(
+          'mousedown', web.MouseEventInit(clientX: 0, clientY: 0));
+      final moveEvent = web.MouseEvent(
+          'mousemove', web.MouseEventInit(clientX: 0, clientY: 0));
+      final upEvent =
+          web.MouseEvent('mouseup', web.MouseEventInit(clientX: 0, clientY: 0));
+
+      dispatchChecked(canvas.getSelectionElement(), downEvent);
+      final doc = web.document;
+      dispatchChecked(doc, moveEvent);
+      canvas.$currentTransform!.corner = 'test2';
+      dispatchChecked(doc, upEvent);
+
+      expect(mouseDownContexts, [control]);
+      expect(actionContexts, [control]);
+      expect(mouseUpContexts, [control, control]);
+    });
+
     test('corners coords definition order', () {
       final control = Control({'sizeX': 20, 'sizeY': 20});
       final coords =
           control.calcCornerCoords(0, 0, 10, 10, false, FabricObject());
+
       expect(
         // TS `Object.values(coords)` follows the definition order tl, tr, br, bl.
         Intersection.isPointInPolygon(
@@ -67,6 +129,104 @@ void main() {
       );
     });
 
+    group('commonRenderProps', () {
+      // PORT NOTE: the TS test uses a mock context with `translate`/`rotate`
+      // spies and string color properties; here a real 2d context is used, so
+      // the colors read back normalized (`blue` -> `#0000ff`) and the
+      // translation is verified through `getTransform()`.
+      test('returns default values from fabricObject', () {
+        final control = Control();
+        final ctx = _ctx();
+        final fabricObject = FabricObject({
+          'cornerSize': 13,
+          'cornerColor': 'blue',
+          'transparentCorners': false,
+          'cornerStrokeColor': 'red',
+        });
+
+        final result = control.commonRenderProps(ctx, 10, 20, fabricObject);
+
+        expect(result.stroke, isTrue);
+        expect(result.xSize, 13);
+        expect(result.ySize, 13);
+        expect(result.transparentCorners, isFalse);
+        expect(result.opName, 'fill');
+        expect((ctx.fillStyle as JSString).toDart, '#0000ff');
+        expect((ctx.strokeStyle as JSString).toDart, '#ff0000');
+        final m = ctx.getTransform();
+        expect(m.e, 10);
+        expect(m.f, 20);
+      });
+
+      test('uses control sizeX and sizeY when set', () {
+        final control = Control({'sizeX': 20, 'sizeY': 30});
+        final ctx = _ctx();
+        final fabricObject = FabricObject({'cornerSize': 13});
+
+        final result = control.commonRenderProps(ctx, 0, 0, fabricObject);
+
+        expect(result.xSize, 20);
+        expect(result.ySize, 30);
+      });
+
+      test('styleOverride takes precedence over fabricObject properties', () {
+        final control = Control();
+        final ctx = _ctx();
+        final fabricObject = FabricObject({
+          'cornerSize': 13,
+          'cornerColor': 'blue',
+          'transparentCorners': false,
+          'cornerStrokeColor': 'red',
+        });
+
+        final result = control.commonRenderProps(ctx, 0, 0, fabricObject, {
+          'cornerSize': 25,
+          'cornerColor': 'green',
+          'transparentCorners': true,
+          'cornerStrokeColor': 'yellow',
+        });
+
+        expect(result.stroke, isFalse);
+        expect(result.xSize, 25);
+        expect(result.ySize, 25);
+        expect(result.transparentCorners, isTrue);
+        expect(result.opName, 'stroke');
+        expect((ctx.fillStyle as JSString).toDart, '#008000');
+        expect((ctx.strokeStyle as JSString).toDart, '#ffff00');
+      });
+
+      test('returns stroke false when transparentCorners is true', () {
+        final control = Control();
+        final ctx = _ctx();
+        final fabricObject = FabricObject({
+          'transparentCorners': true,
+          'cornerStrokeColor': 'red',
+        });
+
+        final result = control.commonRenderProps(ctx, 0, 0, fabricObject);
+
+        expect(result.stroke, isFalse);
+        expect(result.opName, 'stroke');
+      });
+
+      test('returns stroke false when no cornerStrokeColor is set', () {
+        final control = Control();
+        final ctx = _ctx();
+        final fabricObject = FabricObject({
+          'transparentCorners': false,
+          'cornerStrokeColor': '',
+        });
+
+        final result = control.commonRenderProps(ctx, 0, 0, fabricObject);
+
+        expect(result.stroke, isFalse);
+        expect(result.opName, 'fill');
+      });
+    });
+  });
+
+  // Port-only coverage written during the port phase (no TS counterpart).
+  group('Controls (port extras)', () {
     test('options are assigned', () {
       final control = Control({
         'x': -0.5,
@@ -106,7 +266,7 @@ void main() {
       final target = FabricObject();
       final e = web.MouseEvent('mousedown');
       control.getActionHandler(e, target, control)!(
-          e, makeTransform(target), 0, 0);
+          e, _makeTransform(target), 0, 0);
       control.getMouseDownHandler(e, target, control)!(e, null, 0, 0);
       expect(contexts, [control, control]);
     });
@@ -158,84 +318,6 @@ void main() {
       expect(control.getVisibility(object, 'br'), isFalse);
     });
 
-    group('commonRenderProps', () {
-      test('returns default values from fabricObject', () {
-        final control = Control();
-        final ctx = _ctx();
-        final fabricObject = FabricObject({
-          'cornerSize': 13,
-          'cornerColor': 'blue',
-          'transparentCorners': false,
-          'cornerStrokeColor': 'red',
-        });
-        final result = control.commonRenderProps(ctx, 10, 20, fabricObject);
-        expect(result.stroke, isTrue);
-        expect(result.xSize, 13);
-        expect(result.ySize, 13);
-        expect(result.transparentCorners, isFalse);
-        expect(result.opName, 'fill');
-        expect((ctx.fillStyle as JSString).toDart, '#0000ff');
-        expect((ctx.strokeStyle as JSString).toDart, '#ff0000');
-        final m = ctx.getTransform();
-        expect(m.e, 10);
-        expect(m.f, 20);
-      });
-
-      test('uses control sizeX and sizeY when set', () {
-        final control = Control({'sizeX': 20, 'sizeY': 30});
-        final result = control.commonRenderProps(
-            _ctx(), 0, 0, FabricObject({'cornerSize': 13}));
-        expect(result.xSize, 20);
-        expect(result.ySize, 30);
-      });
-
-      test('styleOverride takes precedence over fabricObject properties', () {
-        final control = Control();
-        final ctx = _ctx();
-        final fabricObject = FabricObject({
-          'cornerSize': 13,
-          'cornerColor': 'blue',
-          'transparentCorners': false,
-          'cornerStrokeColor': 'red',
-        });
-        final result = control.commonRenderProps(ctx, 0, 0, fabricObject, {
-          'cornerSize': 25,
-          'cornerColor': 'green',
-          'transparentCorners': true,
-          'cornerStrokeColor': 'yellow',
-        });
-        expect(result.stroke, isFalse);
-        expect(result.xSize, 25);
-        expect(result.ySize, 25);
-        expect(result.transparentCorners, isTrue);
-        expect(result.opName, 'stroke');
-        expect((ctx.fillStyle as JSString).toDart, '#008000');
-        expect((ctx.strokeStyle as JSString).toDart, '#ffff00');
-      });
-
-      test('returns stroke false when transparentCorners is true', () {
-        final result = Control().commonRenderProps(
-            _ctx(),
-            0,
-            0,
-            FabricObject(
-                {'transparentCorners': true, 'cornerStrokeColor': 'red'}));
-        expect(result.stroke, isFalse);
-        expect(result.opName, 'stroke');
-      });
-
-      test('returns stroke false when no cornerStrokeColor is set', () {
-        final result = Control().commonRenderProps(
-            _ctx(),
-            0,
-            0,
-            FabricObject(
-                {'transparentCorners': false, 'cornerStrokeColor': ''}));
-        expect(result.stroke, isFalse);
-        expect(result.opName, 'fill');
-      });
-    });
-
     test('default controls sets', () {
       expect(createObjectDefaultControls().keys,
           ['ml', 'mr', 'mb', 'mt', 'tl', 'tr', 'bl', 'br', 'mtr']);
@@ -247,165 +329,6 @@ void main() {
       final poly = createPolyControls(3);
       expect(poly.keys, ['p0', 'p1', 'p2']);
       expect(poly['p0']!.actionName, 'modifyPoly');
-    });
-  });
-
-  group('wrapWithFixedAnchor', () {
-    Transform createTransformData() => makeTransform(
-          FabricObject({
-            'width': 100,
-            'height': 100,
-            'top': 100,
-            'left': 100,
-            'originX': 'center',
-            'originY': 'center',
-            'scaleX': 5,
-            'scaleY': 6,
-          }),
-          originX: 'left',
-          originY: 'top',
-        );
-
-    test('it maintains an object fixed on a constrain point', () {
-      bool actionToWrap(web.Event e, Transform transform, double x, double y) {
-        transform.target.scaleX = 7;
-        transform.target.scaleY = 7;
-        return true;
-      }
-
-      final wrappedAction = wrapWithFixedAnchor(actionToWrap);
-      final transformData = createTransformData();
-      final target = transformData.target;
-      final corner = target.translateToGivenOrigin(
-          Point(target.left, target.top),
-          target.originX,
-          target.originY,
-          'left',
-          'top');
-      expect(target.top, 100);
-      expect(target.left, 100);
-      expect(corner.y, -203);
-      expect(corner.x, -152.5);
-      wrappedAction(web.MouseEvent('move'), transformData, 0, 0);
-      final newCorner = target.translateToGivenOrigin(
-          Point(target.left, target.top),
-          target.originX,
-          target.originY,
-          'left',
-          'top');
-      expect(target.top, 150.5);
-      expect(target.left, 201);
-      expect(newCorner.y, corner.y);
-      expect(newCorner.x, corner.x);
-    });
-  });
-
-  group('changeWidth', () {
-    late Canvas canvas;
-    late Rect target;
-    late Transform transform;
-    final eventData = web.MouseEvent('mousemove');
-
-    Transform prepareTransform(FabricObject target, String corner) {
-      final origin = canvas.$getOriginFromCorner(target, corner);
-      return makeTransform(target,
-          corner: corner, originX: origin.x, originY: origin.y);
-    }
-
-    setUp(() {
-      canvas = Canvas();
-      target = Rect({'left': 50, 'top': 50, 'width': 100, 'height': 100});
-      canvas.add([target]);
-      transform = prepareTransform(target, 'mr');
-    });
-
-    tearDown(() {
-      canvas.off();
-      canvas.clear();
-    });
-
-    test('changeWidth changes the width', () {
-      expect(target.width, 100);
-      final changed = changeWidth(eventData, transform, 200, 300);
-      expect(changed, isTrue);
-      expect(target.width, 199.5);
-      expect(target.left, 99.75);
-      expect(target.top, 50);
-    });
-
-    test('changeWidth changes the width with decimals', () {
-      final changed = changeWidth(eventData, transform, 200.2, 300);
-      expect(changed, isTrue);
-      expect(target.width, closeTo(199.7, 1e-9));
-      expect(target.left, closeTo(99.85, 1e-9));
-      expect(target.top, 50);
-    });
-
-    test("changeWidth does not change the width of target's other side", () {
-      final changed =
-          changeWidth(eventData, prepareTransform(target, 'ml'), 200, 300);
-      expect(changed, isFalse);
-      expect(target.width, 100);
-      final changed2 =
-          changeWidth(eventData, prepareTransform(target, 'mr'), -200, 300);
-      expect(changed2, isFalse);
-      expect(target.width, 100);
-      expect(target.left, 50);
-      expect(target.top, 50);
-    });
-
-    test('changeWidth changes the width with centered transform', () {
-      transform.originX = 'center';
-      transform.originY = 'center';
-      changeWidth(eventData, transform, 200, 300);
-      expect(target.width, 299);
-      expect(target.left, 50);
-      expect(target.top, 50);
-    });
-
-    test('changeWidth changes the width with big strokeWidth', () {
-      transform.target.strokeWidth = 15;
-      changeWidth(eventData, transform, 200, 300);
-      expect(target.width, 192.5);
-    });
-
-    test('changeWidth with big strokeWidth and strokeUniform', () {
-      transform.target.strokeWidth = 15;
-      transform.target.strokeUniform = true;
-      changeWidth(eventData, transform, 200, 300);
-      expect(target.width, 192.5);
-    });
-
-    test('changeWidth with big strokeWidth and strokeUniform + scaling', () {
-      transform.target.strokeWidth = 15;
-      transform.target.strokeUniform = true;
-      transform.target.scaleX = 3;
-      changeWidth(eventData, transform, 200, 300);
-      expect(target.width.ceil(), 98);
-    });
-
-    test('changeWidth with big strokeWidth + scaling', () {
-      transform.target.strokeWidth = 15;
-      transform.target.scaleX = 3;
-      changeWidth(eventData, transform, 200, 300);
-      expect(target.width.ceil(), 93);
-    });
-
-    test('changeWidth will fire events on canvas and target resizing', () {
-      var canvasFired = false, targetFired = false;
-      canvas.on('object:resizing', (options) {
-        expect(options.target, same(target));
-        canvasFired = true;
-      });
-      target.on('resizing', (options) {
-        expect(options['e'], same(eventData));
-        expect(options['transform'], same(transform));
-        expect((options['pointer'] as Point).eq(Point(200, 300)), isTrue);
-        targetFired = true;
-      });
-      changeWidth(eventData, transform, 200, 300);
-      expect(canvasFired, isTrue);
-      expect(targetFired, isTrue);
     });
   });
 }

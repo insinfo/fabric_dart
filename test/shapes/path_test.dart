@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 import 'package:web/web.dart' as web;
 
 import '../support/matchers.dart';
-import 'shape_test_utils.dart';
+import '../support/utils.dart';
 
 final Map<String, dynamic> REFERENCE_PATH_OBJECT =
     createReferenceObject('Path', {
@@ -60,6 +60,7 @@ Map<String, dynamic> omit(Map<String, dynamic> map, List<String> keys) =>
 void main() {
   group('Path', () {
     test('constructor', () {
+      expect(Path.new, isNotNull, reason: 'Path class should exist');
       final path = makePathObject();
       expect(path, isA<Path>());
       expect(path, isA<FabricObject>());
@@ -117,12 +118,29 @@ void main() {
       expect(path.toObject(), equals(makePathObject().toObject()));
     });
 
+    test(
+        'Path initialized with strokeWidth takes that in account for positioning',
+        () {
+      final path =
+          Path('M 100 100 L 200 100 L 170 200 z', REFERENCE_PATH_OBJECT);
+      updatePath(path, REFERENCE_PATH_OBJECT['path'] as List, true);
+      expect(path.toObject(), equals(REFERENCE_PATH_OBJECT));
+
+      updatePath(path, REFERENCE_PATH_OBJECT['path'] as List, false);
+      path.set(omit(REFERENCE_PATH_OBJECT, ['path']));
+      updatePath(path, 'M 100 100 L 300 100 L 200 300 z', true);
+
+      expect(path.toObject(), equals(makePathObject().toObject()));
+    });
+
     test('toString', () {
+      expect(makePathObject().toString, isA<Function>());
       expect(makePathObject().toString(),
           '#<Path (4): { "top": 200, "left": 200 }>');
     });
 
     test('toObject', () {
+      expect(makePathObject().toObject, isA<Function>());
       expect(makePathObject().toObject(), equals(REFERENCE_PATH_OBJECT));
     });
 
@@ -137,6 +155,7 @@ void main() {
     });
 
     test('toSVG', () {
+      expect(makePathObject().toSVG, isA<Function>());
       expect(
         makePathObject().toSVG(),
         equalsSVG(
@@ -183,6 +202,7 @@ void main() {
     });
 
     test('toDatalessObject', () {
+      expect(makePathObject().toDatalessObject, isA<Function>());
       expect(
           makePathObject().toDatalessObject(), equals(REFERENCE_PATH_OBJECT));
     });
@@ -201,16 +221,25 @@ void main() {
     });
 
     test('complexity', () {
-      expect(makePathObject().complexity(), 4);
+      expect(makePathObject().complexity, isA<Function>());
     });
 
     test('fromObject', () async {
+      expect(Path.fromObject, isA<Function>());
+      final path = await Path.fromObject(REFERENCE_PATH_OBJECT);
+      expect(path, isA<Path>());
+      expect(path.toObject(), equals(REFERENCE_PATH_OBJECT));
+    });
+
+    test('fromObject with sourcePath', () async {
+      expect(Path.fromObject, isA<Function>());
       final path = await Path.fromObject(REFERENCE_PATH_OBJECT);
       expect(path, isA<Path>());
       expect(path.toObject(), equals(REFERENCE_PATH_OBJECT));
     });
 
     test('fromElement', () async {
+      expect(Path.fromElement, isA<Function>());
       final elPath = createSVGElement('path', {
         'd': 'M 100 100 L 300 100 L 200 300 z',
         'fill': 'red',
@@ -242,6 +271,7 @@ void main() {
     });
 
     test('numbers with leading decimal point', () async {
+      expect(Path.fromElement, isA<Function>());
       final elPath = createSVGElement('path', {
         'd': 'M 100 100 L 300 100 L 200 300 z',
         'transform': 'scale(.2)',

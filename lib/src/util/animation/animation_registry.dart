@@ -61,6 +61,8 @@ class AnimationRegistry with ListMixin<AnimationContext> {
       final target = animation.target;
       if (identical(target, canvas)) return true;
       if (target == null) return false;
+      // PORT NOTE: a JS object literal target (`{ canvas }`) is a Map here.
+      if (target is Map) return identical(target['canvas'], canvas);
       try {
         return identical((target as dynamic).canvas, canvas);
       } on NoSuchMethodError {

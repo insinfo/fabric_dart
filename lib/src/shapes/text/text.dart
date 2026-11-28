@@ -570,7 +570,9 @@ class FabricText extends StyledText with TextSVGExportMixin {
         styles = toTextStyle(value);
         break;
       case 'path':
-        path = value as Path?;
+        // PORT NOTE: legacy JSON may carry a falsy non-Path value
+        // (e.g. `"path": ""`); JS keeps it and treats it as "no path".
+        path = value is Path ? value : null;
         break;
       case TEXT_DECORATION_THICKNESS:
         textDecorationThickness = toDouble(value);

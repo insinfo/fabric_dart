@@ -4,6 +4,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:fabric_dart/src/shapes/path.dart';
 import 'package:fabric_dart/src/util/misc/to_fixed.dart';
 import 'package:fabric_dart/src/util/path/index.dart';
 import 'package:test/test.dart';
@@ -202,23 +203,45 @@ void main() {
       });
     });
 
-    group('getPointOnPath', () {
-      test('returns points along a line', () {
-        final p = getPointOnPath([
-          ['M', 0, 0],
-          ['L', 10, 0],
-        ], 5)!;
-        expect(p.x, 5);
-        expect(p.y, 0);
-        expect(p.angle, 0);
+    group('transformPath', () {
+      test('can scale a path by 2', () {
+        expect(transformPath, isA<Function>());
+
+        final path = Path('M 100 100 L 200 100 L 170 200 z');
+        final oldPath = path.path;
+        final newPath = transformPath(path.path, [2, 0, 0, 2, 0, 0]);
+
+        expect(joinPath(oldPath), 'M 100 100 L 200 100 L 170 200 Z');
+        expect(joinPath(newPath), 'M 200 200 L 400 200 L 340 400 Z');
+      });
+
+      test('can apply a generic transform', () {
+        final path = Path('M 100 100 L 200 100 L 170 200 z');
+        final oldPath = path.path;
+        final newPath =
+            transformPath(path.path, [1, 2, 3, 4, 5, 6], path.pathOffset);
+
+        expect(joinPath(oldPath), 'M 100 100 L 200 100 L 170 200 Z');
+        expect(joinPath(newPath), 'M -195 -294 L -95 -94 L 175 246 Z');
       });
     });
+  });
 
-    group('getBoundsOfCurve', () {
-      test('straight curve', () {
-        final b = getBoundsOfCurve(0, 0, 1, 1, 2, 2, 3, 3);
-        expect([b[0].x, b[0].y, b[1].x, b[1].y], [0, 0, 3, 3]);
-      });
+  // Dart-only checks written during the port phase (no TS counterpart).
+  group('port extras (sem equivalente TS)', () {
+    test('getPointOnPath returns points along a line', () {
+      final p = getPointOnPath([
+        ['M', 0, 0],
+        ['L', 10, 0],
+      ], 5)!;
+      expect(p.x, 5);
+      expect(p.y, 0);
+      expect(p.angle, 0);
+    });
+
+    test('getBoundsOfCurve straight curve', () {
+      final b = getBoundsOfCurve(0, 0, 1, 1, 2, 2, 3, 3);
+      expect([b[0].x, b[0].y, b[1].x, b[1].y], [0, 0, 3, 3]);
     });
   });
 }

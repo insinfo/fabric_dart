@@ -1019,7 +1019,8 @@ class Canvas extends SelectableCanvas {
     if (shouldRender) {
       requestRenderAll();
     } else if (!isClick &&
-        !(($activeObject is IText) && ($activeObject as IText).isEditing)) {
+        // TS `!(this._activeObject as IText)?.isEditing` (duck typed).
+        $activeObject?.getProperty('isEditing') != true) {
       renderTop();
     }
   }
@@ -1182,7 +1183,9 @@ class Canvas extends SelectableCanvas {
     if (selection &&
         (target == null ||
             (!target.selectable &&
-                !(target is IText && target.isEditing) &&
+                // TS `!(target as IText).isEditing` (duck typed: any
+                // object exposing a truthy `isEditing` counts)
+                target.getProperty('isEditing') != true &&
                 !identical(target, $activeObject)))) {
       final p = getScenePoint(e);
       $groupSelector = TGroupSelector(

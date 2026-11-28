@@ -15,7 +15,6 @@ import '../event_type_defs.dart';
 import '../intersection.dart';
 import '../point.dart';
 import '../shapes/active_selection.dart';
-import '../shapes/i_text/i_text.dart';
 import '../shapes/object/fabric_object.dart';
 import '../typedefs.dart';
 import '../util/dom_event.dart';
@@ -1156,7 +1155,8 @@ class SelectableCanvas extends StaticCanvas {
         obj.evented &&
         $pointIsInObjectSelectionArea(obj, pointer)) {
       if ((perPixelTargetFind || obj.perPixelTargetFind) &&
-          !(obj is IText && obj.isEditing)) {
+          // TS `!(obj as unknown as IText).isEditing` (duck typed).
+          obj.getProperty('isEditing') != true) {
         final viewportPoint = pointer.transform(viewportTransform);
         if (!isTargetTransparent(obj, viewportPoint.x, viewportPoint.y)) {
           return true;
