@@ -1,0 +1,67 @@
+/* vanilla-context-menu 1.4.2 (MIT, Stan Georgian) — the stylesheet the JS build
+   injects at load time (CSS module, hashed class names kept as in the build). */
+.PJsSKU2kCXjeIsVSdFoI {
+  font-family: "Open Sans", sans-serif;
+  position: fixed;
+  z-index: 10000;
+  width: 150px;
+  transform: scale(0);
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+}
+.novl09c_yWe4MBqKpWyN {
+  background: #1b1a1a;
+}
+.novl09c_yWe4MBqKpWyN hr {
+  background-color: #555;
+}
+.novl09c_yWe4MBqKpWyN > *:not(hr) {
+  color: #eee;
+}
+.novl09c_yWe4MBqKpWyN > *:not(hr):hover {
+  background: #555;
+}
+.F5LtzLqHVYZuI1H_SR9q {
+  background: #fff;
+}
+.F5LtzLqHVYZuI1H_SR9q hr {
+  background-color: #e4e4e4;
+}
+.F5LtzLqHVYZuI1H_SR9q > *:not(hr) {
+  color: #262626;
+}
+.F5LtzLqHVYZuI1H_SR9q > *:not(hr):hover {
+  background: #e4e4e4;
+}
+.PJsSKU2kCXjeIsVSdFoI.ibAEWR3dINCWDsWq1G2P {
+  transform: scale(1);
+}
+.PJsSKU2kCXjeIsVSdFoI hr {
+  margin: 2px 0;
+  height: 1px;
+  border: 0;
+}
+.PJsSKU2kCXjeIsVSdFoI > *:not(hr) {
+  padding: 8px 10px;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.PJsSKU2kCXjeIsVSdFoI .gfl6YXq1tuGnYKHXwDHP {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.PJsSKU2kCXjeIsVSdFoI .gfl6YXq1tuGnYKHXwDHP > * {
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+}
+.PJsSKU2kCXjeIsVSdFoI .QkRci5U3hKz5RODdOkco {
+  line-height: 21px;
+  font-size: 26px;
+  position: relative;
+  margin-left: auto;
+}

@@ -40,6 +40,52 @@ integration (pinch / rotate / double and triple tap). The gesture recognizer it
 needs is a Dart port of [westures](https://github.com/mvanderkamp/westures)
 1.1.1 (MIT), so no JS library is required.
 
+## Other ports
+
+Three small JS libraries are ported too (pure Dart, `package:web` only). They
+are independent of Fabric and are **not** exported by `fabric_dart.dart`; each
+has its own library and keeps the original license next to its sources
+(`lib/src/<lib>/LICENSE`):
+
+| Library | Import | Source |
+|---|---|---|
+| Font Face Observer 2.3.0 (BSD-2-Clause, Bram Stein) | `package:fabric_dart/font_face_observer.dart` | `lib/src/font_face_observer/` |
+| vanilla-context-menu 1.4.2 (MIT, Stan Georgian) | `package:fabric_dart/vanilla_context_menu.dart` | `lib/src/vanilla_context_menu/` |
+| ruler.js 1.0.1 (MIT, Maor Frankel) | `package:fabric_dart/ruler.dart` | `lib/src/ruler/` |
+
+```dart
+await FontFaceObserver('Roboto', const FontFaceObserverDescriptors(weight: 'bold'))
+    .load(null, 15000);
+
+VanillaContextMenu(ConfigurableOptions(scope: viewport, menuItems: [
+  MenuOption(label: 'Copy', callback: (web.MouseEvent e) => copy()),
+  MenuItem.hr,
+  MenuOption(label: 'Paste', callback: (e) => paste(e)),
+]));
+
+final ruler = Ruler(RulerOptions(container: stage, fontSize: '7px', strokeStyle: 'black'));
+ruler.api.setSpace(zoom);
+```
+
+**CSS is optional.** The main libraries never create a `<style>` (the JS
+vanilla-context-menu injects one at load time; ruler.js uses none). Choose one:
+
+1. **No CSS / your own CSS** — style the classes yourself (`style` in
+   `vanilla_context_menu.dart` lists the menu's CSS-module class names, the
+   ruler uses `rul_*`). Nothing CSS-related is compiled into your app.
+2. **Link the package file** — `lib/css/vanilla_context_menu.css` and
+   `lib/css/ruler.css` are served by a web build at
+   `packages/fabric_dart/css/vanilla_context_menu.css` /
+   `packages/fabric_dart/css/ruler.css`:
+   `<link rel="stylesheet" href="packages/fabric_dart/css/ruler.css">`.
+3. **Inject from Dart** — `import 'package:fabric_dart/vanilla_context_menu_css.dart';`
+   then `injectVanillaContextMenuCss({String? nonce})`, or
+   `import 'package:fabric_dart/ruler_css.dart';` then
+   `injectRulerCss({String? nonce})`. Idempotent (one `<style id>` appended to
+   `<head>`). Only these libraries reference the CSS strings, so dart2js
+   tree-shakes them away from apps that do not import them
+   (`test/css_tree_shaking_test.dart` checks it; ~4.9 KB of `-O2` output).
+
 ## Tests
 
 ```sh
@@ -48,6 +94,9 @@ dart test -p chrome
 
 # interaction e2e (real mouse/keyboard via puppeteer + local Chrome)
 dart test -p vm test/e2e
+
+# tree-shaking of the optional CSS of the other ports (dart compile js -O2)
+dart test -p vm test/css_tree_shaking_test.dart
 ```
 
 All upstream specs (`*.spec.ts`/`*.test.ts`) and the Playwright e2e suite
