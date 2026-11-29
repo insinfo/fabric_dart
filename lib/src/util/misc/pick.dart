@@ -10,12 +10,15 @@ import '../../common_methods.dart';
 /// [source] is a `Map` or a [CommonMethods] instance (read via `getProperty`).
 Map<String, dynamic> pick(Object source, [List<String> keys = const []]) {
   final o = <String, dynamic>{};
-  for (final key in keys) {
-    if (source is Map) {
+  if (keys.isEmpty) return o;
+  if (source is Map) {
+    for (final key in keys) {
       if (source.containsKey(key)) {
         o[key] = source[key];
       }
-    } else if (source is CommonMethods) {
+    }
+  } else if (source is CommonMethods) {
+    for (final key in keys) {
       // TS: `key in source` (declared fields always exist on the instance)
       final value = source.getProperty(key);
       if (value != null || source.hasProperty(key)) {

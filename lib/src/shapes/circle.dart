@@ -110,7 +110,7 @@ class Circle extends FabricObject {
         endAngle = toDouble(value);
         break;
       case 'counterClockwise':
-        counterClockwise = value == true;
+        counterClockwise = identical(value, true);
         break;
       default:
         super.setProperty(key, value);

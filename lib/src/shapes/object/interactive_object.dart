@@ -262,7 +262,7 @@ class InteractiveFabricObject extends BaseFabricObject {
   void setProperty(String key, Object? value) {
     switch (key) {
       case 'noScaleCache':
-        noScaleCache = value == true;
+        noScaleCache = identical(value, true);
         break;
       case 'snapAngle':
         snapAngle = toDoubleOrNull(value);
@@ -271,28 +271,28 @@ class InteractiveFabricObject extends BaseFabricObject {
         snapThreshold = toDoubleOrNull(value);
         break;
       case 'lockMovementX':
-        lockMovementX = value == true;
+        lockMovementX = identical(value, true);
         break;
       case 'lockMovementY':
-        lockMovementY = value == true;
+        lockMovementY = identical(value, true);
         break;
       case 'lockRotation':
-        lockRotation = value == true;
+        lockRotation = identical(value, true);
         break;
       case 'lockScalingX':
-        lockScalingX = value == true;
+        lockScalingX = identical(value, true);
         break;
       case 'lockScalingY':
-        lockScalingY = value == true;
+        lockScalingY = identical(value, true);
         break;
       case 'lockSkewingX':
-        lockSkewingX = value == true;
+        lockSkewingX = identical(value, true);
         break;
       case 'lockSkewingY':
-        lockSkewingY = value == true;
+        lockSkewingY = identical(value, true);
         break;
       case 'lockScalingFlip':
-        lockScalingFlip = value == true;
+        lockScalingFlip = identical(value, true);
         break;
       case 'cornerSize':
         cornerSize = toDouble(value);
@@ -301,7 +301,7 @@ class InteractiveFabricObject extends BaseFabricObject {
         touchCornerSize = toDouble(value);
         break;
       case 'transparentCorners':
-        transparentCorners = value == true;
+        transparentCorners = identical(value, true);
         break;
       case 'cornerColor':
         cornerColor = (value ?? '') as String;
@@ -316,7 +316,7 @@ class InteractiveFabricObject extends BaseFabricObject {
         cornerDashArray = toDoubleListOrNull(value);
         break;
       case 'hasControls':
-        hasControls = value == true;
+        hasControls = identical(value, true);
         break;
       case 'borderColor':
         borderColor = (value ?? '') as String;
@@ -331,19 +331,19 @@ class InteractiveFabricObject extends BaseFabricObject {
         borderScaleFactor = toDouble(value);
         break;
       case 'hasBorders':
-        hasBorders = value == true;
+        hasBorders = identical(value, true);
         break;
       case 'selectionBackgroundColor':
         selectionBackgroundColor = (value ?? '') as String;
         break;
       case 'selectable':
-        selectable = value == true;
+        selectable = identical(value, true);
         break;
       case 'evented':
-        evented = value == true;
+        evented = identical(value, true);
         break;
       case 'perPixelTargetFind':
-        perPixelTargetFind = value == true;
+        perPixelTargetFind = identical(value, true);
         break;
       case 'activeOn':
         activeOn = (value ?? 'down') as String;
@@ -385,7 +385,7 @@ class InteractiveFabricObject extends BaseFabricObject {
     }
   }
 
-  static const List<String> _ownKeys = <String>[
+  static const Set<String> _ownKeys = <String>{
     'noScaleCache',
     'snapAngle',
     'snapThreshold',
@@ -423,7 +423,7 @@ class InteractiveFabricObject extends BaseFabricObject {
     'controls',
     'isMoving',
     '_scaling',
-  ];
+  };
 
   @override
   bool hasProperty(String key) =>

@@ -161,10 +161,10 @@ class Polyline extends FabricObject {
         points = toXYList(value);
         break;
       case 'exactBoundingBox':
-        exactBoundingBox = value == true;
+        exactBoundingBox = identical(value, true);
         break;
       case 'initialized':
-        _initialized = value == true;
+        _initialized = identical(value, true);
         break;
       case 'pathOffset':
         pathOffset = _toPoint(value);
@@ -372,11 +372,12 @@ class Polyline extends FabricObject {
   /// @return {Object} Object representation of an instance
   @override
   Map<String, dynamic> toObject([List<String> propertiesToInclude = const []]) {
-    return {
-      ...super.toObject(propertiesToInclude),
-      'points':
-          points.map((p) => <String, dynamic>{'x': p.x, 'y': p.y}).toList(),
-    };
+    // PORT NOTE (perf): TS `{...super.toObject(), points}`; the fresh map
+    // returned by super is extended in place (same keys and order).
+    return super.toObject(propertiesToInclude)
+      ..['points'] = [
+        for (final p in points) <String, dynamic>{'x': p.x, 'y': p.y}
+      ];
   }
 
   /// Returns svg representation of an instance

@@ -274,7 +274,10 @@ class Control {
   /// TS `Object.assign(this, options)`.
   void assign(Map<String, dynamic>? options) {
     if (options == null) return;
-    options.forEach(setProperty);
+    // PORT NOTE (perf): key loop instead of a `setProperty` tear-off.
+    for (final key in options.keys) {
+      setProperty(key, options[key]);
+    }
   }
 
   /// TS `this[key]`.
@@ -342,7 +345,7 @@ class Control {
   void setProperty(String key, Object? value) {
     switch (key) {
       case 'visible':
-        visible = value == true;
+        visible = identical(value, true);
         break;
       case 'actionName':
         actionName = value as String;
@@ -378,7 +381,7 @@ class Control {
         cursorStyle = value as String;
         break;
       case 'withConnection':
-        withConnection = value == true;
+        withConnection = identical(value, true);
         break;
       case 'transformAnchorPoint':
         if (value is TOriginXY?) {

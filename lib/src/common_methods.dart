@@ -66,7 +66,11 @@ class CommonMethods extends Observable {
   /// TS: `Object.assign(this, props)` — raw assignment, no side effects.
   void assign(Map<String, dynamic>? props) {
     if (props == null) return;
-    props.forEach(setProperty);
+    // PORT NOTE (perf): a key loop instead of `props.forEach(setProperty)`
+    // avoids the bound tear-off and the closure call per entry.
+    for (final key in props.keys) {
+      setProperty(key, props[key]);
+    }
   }
 
   /// Sets object's properties from options, for initialization only.

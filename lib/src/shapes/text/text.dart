@@ -1788,15 +1788,23 @@ class FabricText extends StyledText with TextSVGExportMixin {
     final parsedFontFamily = fontFamily.contains("'") ||
             fontFamily.contains('"') ||
             fontFamily.contains(',') ||
-            FabricText.genericFonts.contains(fontFamily.toLowerCase())
+            _isGenericFont(fontFamily.toLowerCase())
         ? fontFamily
         : '"$fontFamily"';
-    return [
-      _jsString(fontStyle),
-      _jsString(fontWeight),
-      '${forMeasuring ? jsNumberToString(CACHE_FONT_SIZE) : _jsString(fontSize)}px',
-      parsedFontFamily,
-    ].join(' ');
+    // PORT NOTE (perf): TS `[...].join(' ')`; interpolation builds the same
+    // string without the intermediate list.
+    return '${_jsString(fontStyle)} ${_jsString(fontWeight)} '
+        '${forMeasuring ? jsNumberToString(CACHE_FONT_SIZE) : _jsString(fontSize)}px '
+        '$parsedFontFamily';
+  }
+
+  /// `FabricText.genericFonts.includes(family)` with typed string compares.
+  static bool _isGenericFont(String family) {
+    final fonts = FabricText.genericFonts;
+    for (var i = 0; i < fonts.length; i++) {
+      if (fonts[i] == family) return true;
+    }
+    return false;
   }
 
   /// Renders text instance on a specified context
@@ -1834,11 +1842,15 @@ class FabricText extends StyledText with TextSVGExportMixin {
   TextLinesInfo $splitTextIntoLines(String text) {
     final lines = text.split($reNewline),
         newLines = List<List<String>>.filled(lines.length, const <String>[]),
-        newLine = <String>['\n'];
-    var newText = <String>[];
+        newText = <String>[];
+    // PORT NOTE (perf): TS rebuilds the array on every line
+    // (`newText = [...newText, ...newLines[i], ...newLine]`); appending
+    // gives the same list in linear time.
     for (var i = 0; i < lines.length; i++) {
       newLines[i] = graphemeSplit(lines[i]);
-      newText = [...newText, ...newLines[i], ...newLine];
+      newText
+        ..addAll(newLines[i])
+        ..add('\n');
     }
     newText.removeLast();
     return TextLinesInfo(
@@ -1855,11 +1867,12 @@ class FabricText extends StyledText with TextSVGExportMixin {
   @override
   Map<String, dynamic> toObject(
       [List<String> propertiesToInclude = const <String>[]]) {
-    return <String, dynamic>{
-      ...super.toObject([...additionalProps, ...propertiesToInclude]),
-      'styles': stylesToArray(styles, text),
-      if (path != null) 'path': path!.toObject(),
-    };
+    // PORT NOTE (perf): the fresh map returned by super is extended in
+    // place (same keys and order as the TS spread).
+    final object = super.toObject([...additionalProps, ...propertiesToInclude]);
+    object['styles'] = stylesToArray(styles, text);
+    if (path != null) object['path'] = path!.toObject();
+    return object;
   }
 
   @override
@@ -1874,11 +1887,11 @@ class FabricText extends StyledText with TextSVGExportMixin {
         if (keyStr == 'path') {
           setPathInfo();
         }
-        needsDims = needsDims || textLayoutProperties.contains(keyStr);
+        needsDims = needsDims || _containsKey(textLayoutProperties, keyStr);
         isAddingPath = isAddingPath || keyStr == 'path';
       }
     } else {
-      needsDims = textLayoutProperties.contains(key);
+      needsDims = key is String && _containsKey(textLayoutProperties, key);
       isAddingPath = key == 'path';
     }
     if (isAddingPath) {
@@ -1889,6 +1902,14 @@ class FabricText extends StyledText with TextSVGExportMixin {
       setCoords();
     }
     return this;
+  }
+
+  /// `list.contains(key)` with typed string compares (perf).
+  static bool _containsKey(List<String> list, String key) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] == key) return true;
+    }
+    return false;
   }
 
   /// Returns complexity of an instance

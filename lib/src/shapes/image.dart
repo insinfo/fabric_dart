@@ -239,7 +239,7 @@ class FabricImage extends FabricObject {
   void setProperty(String key, Object? value) {
     switch (key) {
       case 'srcFromAttribute':
-        srcFromAttribute = value == true;
+        srcFromAttribute = identical(value, true);
         break;
       case '_lastScaleX':
         $lastScaleX = toDouble(value, 1);
@@ -266,7 +266,7 @@ class FabricImage extends FabricObject {
         cropY = toDouble(value);
         break;
       case 'imageSmoothing':
-        imageSmoothing = value == true;
+        imageSmoothing = identical(value, true);
         break;
       case 'preserveAspectRatio':
         preserveAspectRatio = value as String?;
@@ -402,13 +402,14 @@ class FabricImage extends FabricObject {
       filters.add(filterObj.toObject());
     }
     final resizeFilter = this.resizeFilter;
-    return {
-      ...super.toObject([...IMAGE_PROPS, ...propertiesToInclude]),
-      'src': getSrc(),
-      'crossOrigin': getCrossOrigin(),
-      'filters': filters,
-      if (resizeFilter != null) 'resizeFilter': resizeFilter.toObject(),
-    };
+    // PORT NOTE (perf): the fresh map returned by super is extended in
+    // place (same keys and order as the TS spread).
+    final object = super.toObject([...IMAGE_PROPS, ...propertiesToInclude]);
+    object['src'] = getSrc();
+    object['crossOrigin'] = getCrossOrigin();
+    object['filters'] = filters;
+    if (resizeFilter != null) object['resizeFilter'] = resizeFilter.toObject();
+    return object;
   }
 
   /// Returns true if an image has crop applied, inspecting values of cropX,cropY,width,height.

@@ -135,10 +135,10 @@ class Group extends FabricObject with Collection {
   void setProperty(String key, Object? value) {
     switch (key) {
       case 'subTargetCheck':
-        subTargetCheck = value == true;
+        subTargetCheck = identical(value, true);
         break;
       case 'interactive':
-        interactive = value == true;
+        interactive = identical(value, true);
         break;
       case 'layoutManager':
         _layoutManager = value as LayoutManager?;
@@ -557,16 +557,18 @@ class Group extends FabricObject with Collection {
   Map<String, dynamic> toObject([List<String> propertiesToInclude = const []]) {
     final layoutManager = this.layoutManager.toObject();
 
-    return <String, dynamic>{
-      ...super.toObject([
-        'subTargetCheck',
-        'interactive',
-        ...propertiesToInclude,
-      ]),
-      if (layoutManager['strategy'] != 'fit-content' || includeDefaultValues)
-        'layoutManager': layoutManager,
-      'objects': $$serializeObjects('toObject', propertiesToInclude),
-    };
+    // PORT NOTE (perf): the fresh map returned by super is extended in
+    // place (same keys and order as the TS spread).
+    final object = super.toObject([
+      'subTargetCheck',
+      'interactive',
+      ...propertiesToInclude,
+    ]);
+    if (layoutManager['strategy'] != 'fit-content' || includeDefaultValues) {
+      object['layoutManager'] = layoutManager;
+    }
+    object['objects'] = $$serializeObjects('toObject', propertiesToInclude);
+    return object;
   }
 
   @override

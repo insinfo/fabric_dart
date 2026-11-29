@@ -143,7 +143,7 @@ abstract class StyledText extends FabricObject {
   void setProperty(String key, Object? value) {
     switch (key) {
       case '_forceClearCache':
-        $forceClearCache = value == true;
+        $forceClearCache = identical(value, true);
         break;
       default:
         super.setProperty(key, value);
@@ -357,17 +357,28 @@ abstract class StyledText extends FabricObject {
   /// @return {Object} style object
   CompleteTextStyleDeclaration getCompleteStyleDeclaration(
       int lineIndex, int charIndex) {
-    return <String, dynamic>{
-      for (final key in constructor$styleProperties)
-        // TS `pick` keeps only `key in this`: `textDecorationColor` is the
-        // only style property declared without a default (undefined, not
-        // picked, until it is set)
-        if (key != TEXT_DECORATION_COLOR ||
-            getProperty(key) != null ||
-            hasProperty(key))
-          key: getProperty(key),
-      ...$getStyleDeclaration(lineIndex, charIndex),
-    };
+    // PORT NOTE (perf): same result as the TS
+    // `{...pick(this, styleProperties), ...this._getStyleDeclaration(l, c)}`
+    // with one property read per key and the char style copied in place.
+    final result = <String, dynamic>{};
+    final keys = constructor$styleProperties;
+    for (var i = 0; i < keys.length; i++) {
+      final key = keys[i];
+      final value = getProperty(key);
+      // TS `pick` keeps only `key in this`: `textDecorationColor` is the
+      // only style property declared without a default (undefined, not
+      // picked, until it is set)
+      if (value != null || key != TEXT_DECORATION_COLOR || hasProperty(key)) {
+        result[key] = value;
+      }
+    }
+    final charStyle = $getStyleDeclaration(lineIndex, charIndex);
+    if (charStyle.isNotEmpty) {
+      for (final key in charStyle.keys) {
+        result[key] = charStyle[key];
+      }
+    }
+    return result;
   }
 
   /// @param {Number} lineIndex
