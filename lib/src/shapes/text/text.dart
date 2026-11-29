@@ -1855,11 +1855,12 @@ class FabricText extends StyledText with TextSVGExportMixin {
   @override
   Map<String, dynamic> toObject(
       [List<String> propertiesToInclude = const <String>[]]) {
-    return <String, dynamic>{
-      ...super.toObject([...additionalProps, ...propertiesToInclude]),
-      'styles': stylesToArray(styles, text),
-      if (path != null) 'path': path!.toObject(),
-    };
+    // PORT NOTE (perf): the fresh map returned by super is extended in
+    // place (same keys and order as the TS spread).
+    final object = super.toObject([...additionalProps, ...propertiesToInclude]);
+    object['styles'] = stylesToArray(styles, text);
+    if (path != null) object['path'] = path!.toObject();
+    return object;
   }
 
   @override

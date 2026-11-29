@@ -402,13 +402,14 @@ class FabricImage extends FabricObject {
       filters.add(filterObj.toObject());
     }
     final resizeFilter = this.resizeFilter;
-    return {
-      ...super.toObject([...IMAGE_PROPS, ...propertiesToInclude]),
-      'src': getSrc(),
-      'crossOrigin': getCrossOrigin(),
-      'filters': filters,
-      if (resizeFilter != null) 'resizeFilter': resizeFilter.toObject(),
-    };
+    // PORT NOTE (perf): the fresh map returned by super is extended in
+    // place (same keys and order as the TS spread).
+    final object = super.toObject([...IMAGE_PROPS, ...propertiesToInclude]);
+    object['src'] = getSrc();
+    object['crossOrigin'] = getCrossOrigin();
+    object['filters'] = filters;
+    if (resizeFilter != null) object['resizeFilter'] = resizeFilter.toObject();
+    return object;
   }
 
   /// Returns true if an image has crop applied, inspecting values of cropX,cropY,width,height.

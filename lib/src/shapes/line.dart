@@ -208,10 +208,10 @@ class Line extends FabricObject {
   /// @return {Object} object representation of an instance
   @override
   Map<String, dynamic> toObject([List<String> propertiesToInclude = const []]) {
-    return {
-      ...super.toObject(propertiesToInclude),
-      ...calcLinePoints().toMap(),
-    };
+    // PORT NOTE (perf): the fresh map returned by super is extended in
+    // place (same keys and order as the TS spread).
+    return super.toObject(propertiesToInclude)
+      ..addAll(calcLinePoints().toMap());
   }
 
   /*

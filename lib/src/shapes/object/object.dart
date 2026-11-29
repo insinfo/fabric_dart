@@ -1994,43 +1994,45 @@ class BaseFabricObject extends ObjectGeometry {
         <String>[...propertiesToSerialize, 'inverted', 'absolutePositioned'],
       );
     }
-    double toFixedBound(double val) => toFixed(val, NUM_FRACTION_DIGITS);
-    final object = <String, dynamic>{
-      ...pick(this, propertiesToSerialize),
-      'type': constructorType,
-      'version': VERSION,
-      'originX': originX,
-      'originY': originY,
-      'left': toFixedBound(left),
-      'top': toFixedBound(top),
-      'width': toFixedBound(width),
-      'height': toFixedBound(height),
-      'fill': _serializeFiller(fill),
-      'stroke': _serializeFiller(stroke),
-      'strokeWidth': toFixedBound(strokeWidth),
-      'strokeDashArray':
-          strokeDashArray != null ? List<double>.of(strokeDashArray) : null,
-      'strokeLineCap': strokeLineCap,
-      'strokeDashOffset': strokeDashOffset,
-      'strokeLineJoin': strokeLineJoin,
-      'strokeUniform': strokeUniform,
-      'strokeMiterLimit': toFixedBound(strokeMiterLimit),
-      'scaleX': toFixedBound(scaleX),
-      'scaleY': toFixedBound(scaleY),
-      'angle': toFixedBound(angle),
-      'flipX': flipX,
-      'flipY': flipY,
-      'opacity': toFixedBound(opacity),
-      'shadow': shadow?.toObject(),
-      'visible': visible,
-      'backgroundColor': backgroundColor,
-      'fillRule': fillRule,
-      'paintFirst': paintFirst,
-      'globalCompositeOperation': globalCompositeOperation,
-      'skewX': toFixedBound(skewX),
-      'skewY': toFixedBound(skewY),
-      if (clipPathData != null) 'clipPath': clipPathData,
-    };
+    // PORT NOTE (perf): TS builds `{...pick(this, props), type, ...}`; the
+    // picked map is filled in place instead (same keys, same order: keys
+    // already picked keep their position and get the new value, like a
+    // spread followed by literal keys).
+    final n = NUM_FRACTION_DIGITS;
+    final object = pick(this, propertiesToSerialize);
+    object['type'] = constructorType;
+    object['version'] = VERSION;
+    object['originX'] = originX;
+    object['originY'] = originY;
+    object['left'] = toFixed(left, n);
+    object['top'] = toFixed(top, n);
+    object['width'] = toFixed(width, n);
+    object['height'] = toFixed(height, n);
+    object['fill'] = _serializeFiller(fill);
+    object['stroke'] = _serializeFiller(stroke);
+    object['strokeWidth'] = toFixed(strokeWidth, n);
+    object['strokeDashArray'] =
+        strokeDashArray != null ? List<double>.of(strokeDashArray) : null;
+    object['strokeLineCap'] = strokeLineCap;
+    object['strokeDashOffset'] = strokeDashOffset;
+    object['strokeLineJoin'] = strokeLineJoin;
+    object['strokeUniform'] = strokeUniform;
+    object['strokeMiterLimit'] = toFixed(strokeMiterLimit, n);
+    object['scaleX'] = toFixed(scaleX, n);
+    object['scaleY'] = toFixed(scaleY, n);
+    object['angle'] = toFixed(angle, n);
+    object['flipX'] = flipX;
+    object['flipY'] = flipY;
+    object['opacity'] = toFixed(opacity, n);
+    object['shadow'] = shadow?.toObject();
+    object['visible'] = visible;
+    object['backgroundColor'] = backgroundColor;
+    object['fillRule'] = fillRule;
+    object['paintFirst'] = paintFirst;
+    object['globalCompositeOperation'] = globalCompositeOperation;
+    object['skewX'] = toFixed(skewX, n);
+    object['skewY'] = toFixed(skewY, n);
+    if (clipPathData != null) object['clipPath'] = clipPathData;
 
     return includeDefaultValues ? object : $removeDefaultValues(object);
   }

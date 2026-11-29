@@ -45,6 +45,9 @@ bool hasStyleChanged(
 /// @param {String} text the text string that the styles are applied to
 /// @return {{start: number, end: number, style: object}[]}
 TextStyleArray stylesToArray(TextStyle styles, String text) {
+  // PORT NOTE (perf): without any line style the loop below only counts
+  // graphemes and always returns an empty array.
+  if (styles.isEmpty) return [];
   final textLines = text.split(reNewline);
   final TextStyleArray stylesArray = [];
   var charIndex = -1;

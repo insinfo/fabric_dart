@@ -208,10 +208,10 @@ class Path extends FabricObject {
   /// @return {Object} object representation of an instance
   @override
   Map<String, dynamic> toObject([List<String> propertiesToInclude = const []]) {
-    return {
-      ...super.toObject(propertiesToInclude),
-      'path': path.map((pathCmd) => pathCmd.toList()).toList(),
-    };
+    // PORT NOTE (perf): TS `{...super.toObject(), path}`; the fresh map
+    // returned by super is extended in place (same keys and order).
+    return super.toObject(propertiesToInclude)
+      ..['path'] = [for (final pathCmd in path) pathCmd.toList()];
   }
 
   /// Returns dataless object representation of an instance
