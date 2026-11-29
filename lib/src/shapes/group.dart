@@ -135,10 +135,10 @@ class Group extends FabricObject with Collection {
   void setProperty(String key, Object? value) {
     switch (key) {
       case 'subTargetCheck':
-        subTargetCheck = value == true;
+        subTargetCheck = identical(value, true);
         break;
       case 'interactive':
-        interactive = value == true;
+        interactive = identical(value, true);
         break;
       case 'layoutManager':
         _layoutManager = value as LayoutManager?;

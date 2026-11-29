@@ -239,7 +239,7 @@ class FabricImage extends FabricObject {
   void setProperty(String key, Object? value) {
     switch (key) {
       case 'srcFromAttribute':
-        srcFromAttribute = value == true;
+        srcFromAttribute = identical(value, true);
         break;
       case '_lastScaleX':
         $lastScaleX = toDouble(value, 1);
@@ -266,7 +266,7 @@ class FabricImage extends FabricObject {
         cropY = toDouble(value);
         break;
       case 'imageSmoothing':
-        imageSmoothing = value == true;
+        imageSmoothing = identical(value, true);
         break;
       case 'preserveAspectRatio':
         preserveAspectRatio = value as String?;

@@ -192,7 +192,7 @@ abstract class ITextBehavior extends FabricText {
   void setProperty(String key, Object? value) {
     switch (key) {
       case 'isEditing':
-        isEditing = value == true;
+        isEditing = identical(value, true);
         break;
       case 'cursorDelay':
         cursorDelay = toDouble(value);
@@ -207,7 +207,7 @@ abstract class ITextBehavior extends FabricText {
         cursorDuration = toDouble(value);
         break;
       case 'editable':
-        editable = value == true;
+        editable = identical(value, true);
         break;
       case 'editingBorderColor':
         editingBorderColor = '${value ?? ''}';
@@ -222,7 +222,7 @@ abstract class ITextBehavior extends FabricText {
         hiddenTextarea = value as web.HTMLTextAreaElement?;
         break;
       case 'inCompositionMode':
-        inCompositionMode = value == true;
+        inCompositionMode = identical(value, true);
         break;
       case '_reSpace':
         $reSpace = value as RegExp;
@@ -243,7 +243,7 @@ abstract class ITextBehavior extends FabricText {
         $$selectionStartOnMouseDown = toDouble(value).toInt();
         break;
       case 'selected':
-        selected = value == true;
+        selected = identical(value, true);
         break;
       case 'cursorOffsetCache':
         cursorOffsetCache = value as ({double left, double top})?;

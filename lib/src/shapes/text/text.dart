@@ -1887,11 +1887,11 @@ class FabricText extends StyledText with TextSVGExportMixin {
         if (keyStr == 'path') {
           setPathInfo();
         }
-        needsDims = needsDims || textLayoutProperties.contains(keyStr);
+        needsDims = needsDims || _containsKey(textLayoutProperties, keyStr);
         isAddingPath = isAddingPath || keyStr == 'path';
       }
     } else {
-      needsDims = textLayoutProperties.contains(key);
+      needsDims = key is String && _containsKey(textLayoutProperties, key);
       isAddingPath = key == 'path';
     }
     if (isAddingPath) {
@@ -1902,6 +1902,14 @@ class FabricText extends StyledText with TextSVGExportMixin {
       setCoords();
     }
     return this;
+  }
+
+  /// `list.contains(key)` with typed string compares (perf).
+  static bool _containsKey(List<String> list, String key) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] == key) return true;
+    }
+    return false;
   }
 
   /// Returns complexity of an instance

@@ -182,7 +182,7 @@ class IText extends ITextClickBehavior {
         compositionColor = value?.toString();
         break;
       case 'caching':
-        caching = value == true;
+        caching = identical(value, true);
         break;
       default:
         super.setProperty(key, value);

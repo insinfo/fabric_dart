@@ -345,7 +345,7 @@ class Control {
   void setProperty(String key, Object? value) {
     switch (key) {
       case 'visible':
-        visible = value == true;
+        visible = identical(value, true);
         break;
       case 'actionName':
         actionName = value as String;
@@ -381,7 +381,7 @@ class Control {
         cursorStyle = value as String;
         break;
       case 'withConnection':
-        withConnection = value == true;
+        withConnection = identical(value, true);
         break;
       case 'transformAnchorPoint':
         if (value is TOriginXY?) {

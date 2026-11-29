@@ -133,7 +133,7 @@ class Textbox extends IText {
         dynamicMinWidth = toDouble(value);
         break;
       case 'splitByGrapheme':
-        splitByGrapheme = value == true;
+        splitByGrapheme = identical(value, true);
         break;
       case '_wordJoiners':
         $wordJoiners = value as RegExp;
@@ -142,7 +142,7 @@ class Textbox extends IText {
         $styleMap = value as StyleMap?;
         break;
       case 'isWrapping':
-        isWrapping = value == true;
+        isWrapping = identical(value, true);
         break;
       default:
         super.setProperty(key, value);

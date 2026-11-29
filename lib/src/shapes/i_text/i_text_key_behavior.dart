@@ -108,13 +108,13 @@ abstract class ITextKeyBehavior extends ITextBehavior {
         hiddenTextareaContainer = value as web.HTMLElement?;
         break;
       case '_clickHandlerInitialized':
-        _clickHandlerInitialized = value == true;
+        _clickHandlerInitialized = identical(value, true);
         break;
       case '_copyDone':
-        _copyDone = value == true;
+        _copyDone = identical(value, true);
         break;
       case 'fromPaste':
-        _fromPaste = value == true;
+        _fromPaste = identical(value, true);
         break;
       default:
         super.setProperty(key, value);

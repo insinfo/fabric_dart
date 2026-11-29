@@ -143,7 +143,7 @@ abstract class StyledText extends FabricObject {
   void setProperty(String key, Object? value) {
     switch (key) {
       case '_forceClearCache':
-        $forceClearCache = value == true;
+        $forceClearCache = identical(value, true);
         break;
       default:
         super.setProperty(key, value);

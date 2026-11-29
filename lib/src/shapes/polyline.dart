@@ -161,10 +161,10 @@ class Polyline extends FabricObject {
         points = toXYList(value);
         break;
       case 'exactBoundingBox':
-        exactBoundingBox = value == true;
+        exactBoundingBox = identical(value, true);
         break;
       case 'initialized':
-        _initialized = value == true;
+        _initialized = identical(value, true);
         break;
       case 'pathOffset':
         pathOffset = _toPoint(value);
