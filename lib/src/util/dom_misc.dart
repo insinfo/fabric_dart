@@ -1,6 +1,7 @@
 // Port of fabric.js `src/util/dom_misc.ts`.
 
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
 
@@ -11,6 +12,20 @@ class TScrollLeftTop {
   double left;
   double top;
 }
+
+/// PERF: `isA<web.ShadowRoot>()` / `isA<web.Element>()` /
+/// `isA<web.HTMLElement>()` look the constructor up by name on `globalThis`
+/// on every call; these are looked up once and tested with `instanceof` (the
+/// same test `isA` performs).
+final JSFunction? _shadowRootCtor =
+    globalContext.getProperty<JSFunction?>('ShadowRoot'.toJS);
+final JSFunction? _elementCtor =
+    globalContext.getProperty<JSFunction?>('Element'.toJS);
+final JSFunction? _htmlElementCtor =
+    globalContext.getProperty<JSFunction?>('HTMLElement'.toJS);
+
+bool _instanceOf(JSAny value, JSFunction? ctor) =>
+    ctor != null && value.instanceof(ctor);
 
 /// Returns element scroll offsets
 /// @param {HTMLElement} element Element to operate on
@@ -30,7 +45,7 @@ TScrollLeftTop getScrollLeftTop(web.Element? element) {
   //  it should be accessed through .host. See http://stackoverflow.com/a/24765528/4383938
   while (true) {
     final web.Node? next = elementLoop.parentNode ??
-        (elementLoop.isA<web.ShadowRoot>()
+        (_instanceOf(elementLoop, _shadowRootCtor)
             ? (elementLoop as web.ShadowRoot).host
             : null);
     if (next == null) break;
@@ -40,14 +55,14 @@ TScrollLeftTop getScrollLeftTop(web.Element? element) {
       left =
           (bodyLeft != 0 ? bodyLeft : (docElement?.scrollLeft ?? 0)).toDouble();
       top = (bodyTop != 0 ? bodyTop : (docElement?.scrollTop ?? 0)).toDouble();
-    } else if (elementLoop.isA<web.Element>()) {
+    } else if (_instanceOf(elementLoop, _elementCtor)) {
       final el = elementLoop as web.Element;
       left += el.scrollLeft;
       top += el.scrollTop;
     }
 
     if (elementLoop.nodeType == 1 &&
-        elementLoop.isA<web.HTMLElement>() &&
+        _instanceOf(elementLoop, _htmlElementCtor) &&
         (elementLoop as web.HTMLElement).style.position == 'fixed') {
       break;
     }
