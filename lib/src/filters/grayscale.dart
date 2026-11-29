@@ -45,9 +45,11 @@ class Grayscale extends BaseFilter {
   @override
   void applyTo2d(T2DPipelineState options) {
     final data = imageDataPixels(options.imageData);
+    // PORT NOTE: stores go through the native Uint8ClampedArray conversion.
+    final store = imageDataPixelStore(options.imageData);
     // PORT NOTE: `value` keeps its previous value (initially `undefined`,
     // i.e. NaN -> 0) when `mode` is unknown, like in JS.
-    num value = double.nan;
+    double value = double.nan;
     for (var i = 0; i < data.length; i += 4) {
       final r = data[i];
       final g = data[i + 1];
@@ -65,7 +67,7 @@ class Grayscale extends BaseFilter {
           break;
       }
 
-      data[i + 2] = data[i + 1] = data[i] = toUint8Clamped(value);
+      store[i + 2] = store[i + 1] = store[i] = value;
     }
   }
 
