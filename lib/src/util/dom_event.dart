@@ -10,10 +10,34 @@ import 'dom_misc.dart';
 
 const List<String> _touchEvents = ['touchstart', 'touchmove', 'touchend'];
 
+/// PERF: `isA<web.TouchEvent>()` / `isA<web.Element>()` look the constructor
+/// up by name on `globalThis` on every call; these are looked up once and
+/// tested with `instanceof` (the same test `isA` performs).
+final JSFunction? _touchEventCtor =
+    globalContext.getProperty<JSFunction?>('TouchEvent'.toJS);
+final JSFunction? _elementCtor =
+    globalContext.getProperty<JSFunction?>('Element'.toJS);
+
+bool _instanceOf(JSAny? value, JSFunction? ctor) =>
+    value != null && ctor != null && value.instanceof(ctor);
+
+/// Reads the number property [name] of [obj] (`NaN` when missing).
+double _readNumber(JSObject obj, String name) {
+  final value = obj.getProperty<JSAny?>(name.toJS);
+  if (value == null) {
+    return double.nan;
+  }
+  // PERF: fast path for the usual number value (no generic `dartify`).
+  if (value.typeofEquals('number')) {
+    return (value as JSNumber).toDartDouble;
+  }
+  return ((value.dartify() as num?) ?? double.nan).toDouble();
+}
+
 /// Returns the first changed touch (`web.Touch`) or the event itself
 /// (`web.MouseEvent`). Both expose `clientX` / `clientY`.
 ({num clientX, num clientY}) _getTouchInfo(web.Event event) {
-  if (event.isA<web.TouchEvent>()) {
+  if (_instanceOf(event, _touchEventCtor)) {
     final touchProp = (event as web.TouchEvent).changedTouches;
     if (touchProp.length > 0) {
       final touch = touchProp.item(0)!;
@@ -25,17 +49,17 @@ const List<String> _touchEvents = ['touchstart', 'touchmove', 'touchend'];
   // `clientX`/`clientY`; in JS they read `undefined` and the pointer is `NaN`
   // instead of throwing a type error.
   final obj = event as JSObject;
-  num read(String name) =>
-      (obj.getProperty<JSAny?>(name.toJS).dartify() as num?) ?? double.nan;
-  return (clientX: read('clientX'), clientY: read('clientY'));
+  return (
+    clientX: _readNumber(obj, 'clientX'),
+    clientY: _readNumber(obj, 'clientY'),
+  );
 }
 
 /// TS: `getPointer(event: TPointerEvent): Point`
 Point getPointer(web.Event event) {
   final target = event.target;
-  final element = target != null && target.isA<web.Element>()
-      ? target as web.Element
-      : null;
+  final element =
+      _instanceOf(target, _elementCtor) ? target as web.Element : null;
   final scroll = getScrollLeftTop(element), evt = _getTouchInfo(event);
   return Point(evt.clientX + scroll.left, evt.clientY + scroll.top);
 }
