@@ -330,12 +330,18 @@ class ObjectGeometry extends CommonMethods {
   /// @return {Point[]} [tl, tr, br, bl] in the scene plane
   List<Point> getCoords() {
     final a = aCoords ??= calcACoords();
-    final coords = <Point>[a.tl, a.tr, a.br, a.bl];
+    final group = this.group;
     if (group != null) {
-      final t = group!.calcTransformMatrix();
-      return coords.map((p) => transformPoint(p, t)).toList();
+      final t = group.calcTransformMatrix();
+      // PERF: no `map` + closure + `toList` (TS `coords.map(p => transformPoint(p, t))`)
+      return <Point>[
+        transformPoint(a.tl, t),
+        transformPoint(a.tr, t),
+        transformPoint(a.br, t),
+        transformPoint(a.bl, t),
+      ];
     }
-    return coords;
+    return <Point>[a.tl, a.tr, a.br, a.bl];
   }
 
   /// Checks if object intersects with the scene rect formed by tl and br
@@ -368,7 +374,13 @@ class ObjectGeometry extends CommonMethods {
   /// @return {Boolean} true if object is fully contained within area of another object
   bool isContainedWithinObject(ObjectGeometry other) {
     final points = getCoords();
-    return points.every((point) => other.containsPoint(point));
+    // PERF: loop instead of `every` + closure
+    for (var i = 0; i < points.length; i++) {
+      if (!other.containsPoint(points[i])) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// Checks if object is fully contained within the scene rect formed by tl and br
@@ -527,12 +539,14 @@ class ObjectGeometry extends CommonMethods {
         dim = $getTransformedDimensions(),
         w = dim.x / 2,
         h = dim.y / 2;
+    // PERF: `Point.transform` directly (`transformPoint` copies the point
+    // first; the result is the same).
     return TCornerPoint(
       // corners
-      tl: transformPoint(Point(-w, -h), finalMatrix),
-      tr: transformPoint(Point(w, -h), finalMatrix),
-      bl: transformPoint(Point(-w, h), finalMatrix),
-      br: transformPoint(Point(w, h), finalMatrix),
+      tl: Point(-w, -h).transform(finalMatrix),
+      tr: Point(w, -h).transform(finalMatrix),
+      bl: Point(-w, h).transform(finalMatrix),
+      br: Point(w, h).transform(finalMatrix),
     );
   }
 
@@ -544,10 +558,27 @@ class ObjectGeometry extends CommonMethods {
   }
 
   List<double> transformMatrixKey([bool skipGroup = false]) {
-    var prefix = <double>[];
-    if (!skipGroup && group != null) {
-      prefix = group!.transformMatrixKey(skipGroup);
+    final group = this.group;
+    if (skipGroup || group == null) {
+      // PERF: no intermediate list + `addAll` when there is no prefix.
+      return <double>[
+        top,
+        left,
+        width,
+        height,
+        scaleX,
+        scaleY,
+        angle,
+        strokeWidth,
+        skewX,
+        skewY,
+        flipX ? 1 : 0,
+        flipY ? 1 : 0,
+        resolveOrigin(originX),
+        resolveOrigin(originY),
+      ];
     }
+    final prefix = group.transformMatrixKey(skipGroup);
     prefix.addAll(<double>[
       top,
       left,
@@ -652,6 +683,12 @@ class ObjectGeometry extends CommonMethods {
   /// @returns {Point} dimensions
   Point $getTransformedDimensions(
       [Map<String, dynamic> options = const <String, dynamic>{}]) {
+    if (options.isEmpty) {
+      // PERF: the usual call (no options): same computation reading the
+      // properties directly (no closure / map lookups).
+      return _transformedDimensions(scaleX, scaleY, skewX, skewY, width, height,
+          this.strokeWidth, false, false);
+    }
     double opt(String key, double fallback) =>
         options.containsKey(key) ? toDouble(options[key]) : fallback;
     // if scaleX or scaleY are negative numbers,
@@ -665,6 +702,31 @@ class ObjectGeometry extends CommonMethods {
         dimHeight = opt('height', height);
     // stroke is applied before/after transformations are applied according to `strokeUniform`
     final strokeWidth = opt('strokeWidth', this.strokeWidth);
+    return _transformedDimensions(
+      dimScaleX,
+      dimScaleY,
+      dimSkewX,
+      dimSkewY,
+      dimWidth,
+      dimHeight,
+      strokeWidth,
+      options['flipX'] == true,
+      options['flipY'] == true,
+    );
+  }
+
+  /// Body of [$getTransformedDimensions] once the options are resolved.
+  Point _transformedDimensions(
+    double dimScaleX,
+    double dimScaleY,
+    double dimSkewX,
+    double dimSkewY,
+    double dimWidth,
+    double dimHeight,
+    double strokeWidth,
+    bool optFlipX,
+    bool optFlipY,
+  ) {
     var preScalingStrokeValue = strokeWidth, postScalingStrokeValue = 0.0;
 
     if (strokeUniform) {
@@ -686,8 +748,8 @@ class ObjectGeometry extends CommonMethods {
           scaleY: dimScaleY,
           skewX: dimSkewX,
           skewY: dimSkewY,
-          flipX: options['flipX'] == true,
-          flipY: options['flipY'] == true,
+          flipX: optFlipX,
+          flipY: optFlipY,
         )),
       );
     }
