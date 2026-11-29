@@ -274,7 +274,10 @@ class Control {
   /// TS `Object.assign(this, options)`.
   void assign(Map<String, dynamic>? options) {
     if (options == null) return;
-    options.forEach(setProperty);
+    // PORT NOTE (perf): key loop instead of a `setProperty` tear-off.
+    for (final key in options.keys) {
+      setProperty(key, options[key]);
+    }
   }
 
   /// TS `this[key]`.
