@@ -600,19 +600,24 @@ class Control {
   ) {
     final sx = isTouch ? touchSizeX : sizeX;
     final sy = isTouch ? touchSizeY : sizeY;
-    final t = multiplyTransformMatrixArray([
+    // PERF: `multiplyTransformMatrixArray([T, R, S])` for matrices just
+    // created (see multiplyFreshTransformMatrices3) and the 4
+    // `Point(±0.5, ±0.5).transform(t)` computed with the entries read once
+    // (same operations, same order).
+    final t = multiplyFreshTransformMatrices3(
       createTranslateMatrix(centerX, centerY),
       createRotateMatrix(TComposeMatrixArgs(angle: angle)),
       createScaleMatrix(
         _jsOr(sx, objectCornerSize),
         _jsOr(sy, objectCornerSize),
       ),
-    ]);
+    );
+    final t0 = t[0], t1 = t[1], t2 = t[2], t3 = t[3], t4 = t[4], t5 = t[5];
     return TCornerPoint(
-      tl: Point(-0.5, -0.5).transform(t),
-      tr: Point(0.5, -0.5).transform(t),
-      br: Point(0.5, 0.5).transform(t),
-      bl: Point(-0.5, 0.5).transform(t),
+      tl: Point(t0 * -0.5 + t2 * -0.5 + t4, t1 * -0.5 + t3 * -0.5 + t5),
+      tr: Point(t0 * 0.5 + t2 * -0.5 + t4, t1 * 0.5 + t3 * -0.5 + t5),
+      br: Point(t0 * 0.5 + t2 * 0.5 + t4, t1 * 0.5 + t3 * 0.5 + t5),
+      bl: Point(t0 * -0.5 + t2 * 0.5 + t4, t1 * -0.5 + t3 * 0.5 + t5),
     );
   }
 

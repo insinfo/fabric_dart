@@ -178,6 +178,49 @@ TMat2D multiplyTransformMatrices(TMat2D a, TMat2D b, [bool? is2x2]) {
   ];
 }
 
+/// PERF: same as [multiplyTransformMatrices], called only with matrices
+/// created by the helpers of this library (list literals). dart2js then knows
+/// the concrete list class of the arguments and indexes them directly, while
+/// [multiplyTransformMatrices] receives every kind of `List<double>` and reads
+/// through the interceptor. Do not call it with other lists (it would still
+/// be correct, only slower everywhere).
+TMat2D _multiplyFresh(TMat2D a, TMat2D b, bool is2x2) {
+  final a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3];
+  final b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3];
+  if (is2x2) {
+    return <double>[
+      a0 * b0 + a2 * b1,
+      a1 * b0 + a3 * b1,
+      a0 * b2 + a2 * b3,
+      a1 * b2 + a3 * b3,
+      0,
+      0,
+    ];
+  }
+  final b4 = b[4], b5 = b[5];
+  return <double>[
+    a0 * b0 + a2 * b1,
+    a1 * b0 + a3 * b1,
+    a0 * b2 + a2 * b3,
+    a1 * b2 + a3 * b3,
+    a0 * b4 + a2 * b5 + a[4],
+    a1 * b4 + a3 * b5 + a[5],
+  ];
+}
+
+/// Internal (not exported by `util/index.dart`): `multiplyTransformMatrices(a, b)`
+/// for two matrices just created by [createTranslateMatrix] /
+/// [createRotateMatrix] / [createScaleMatrix] (see [_multiplyFresh]).
+TMat2D multiplyFreshTransformMatrices(TMat2D a, TMat2D b) =>
+    _multiplyFresh(a, b, false);
+
+/// Internal (not exported by `util/index.dart`):
+/// `multiplyTransformMatrixArray([a, b, c])` (that is `a(b(c))`) for three
+/// matrices just created by [createTranslateMatrix] / [createRotateMatrix] /
+/// [createScaleMatrix] (see [_multiplyFresh]).
+TMat2D multiplyFreshTransformMatrices3(TMat2D a, TMat2D b, TMat2D c) =>
+    _multiplyFresh(a, _multiplyFresh(b, c, false), false);
+
 /// Multiplies the matrices array such that a matrix defines the plane for the rest of the matrices **after** it
 ///
 /// `multiplyTransformMatrixArray([A, B, C, D])` is equivalent to `A(B(C(D)))`
@@ -350,10 +393,10 @@ TMat2D calcDimensionsMatrix(TScaleMatrixArgs options) {
   );
   // TS: `if (skewX)` (0 and NaN are falsy)
   if (skewX != 0 && !skewX.isNaN) {
-    matrix = multiplyTransformMatrices(matrix, createSkewXMatrix(skewX), true);
+    matrix = _multiplyFresh(matrix, createSkewXMatrix(skewX), true);
   }
   if (skewY != 0 && !skewY.isNaN) {
-    matrix = multiplyTransformMatrices(matrix, createSkewYMatrix(skewY), true);
+    matrix = _multiplyFresh(matrix, createSkewYMatrix(skewY), true);
   }
   return matrix;
 }
@@ -379,12 +422,12 @@ TMat2D composeMatrix(TComposeMatrixArgs options) {
       angle = options.angle ?? 0;
   var matrix = createTranslateMatrix(translateX, translateY);
   if (angle != 0 && !angle.isNaN) {
-    matrix = multiplyTransformMatrices(
-        matrix, createRotateMatrix(TComposeMatrixArgs(angle: angle)));
+    matrix = _multiplyFresh(
+        matrix, createRotateMatrix(TComposeMatrixArgs(angle: angle)), false);
   }
   final scaleMatrix = calcDimensionsMatrix(options);
   if (!isIdentityMatrix(scaleMatrix)) {
-    matrix = multiplyTransformMatrices(matrix, scaleMatrix);
+    matrix = _multiplyFresh(matrix, scaleMatrix, false);
   }
   return matrix;
 }

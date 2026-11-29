@@ -535,7 +535,8 @@ class ObjectGeometry extends CommonMethods {
     final rotateMatrix = createRotateMatrix(TRotateMatrixArgs(angle: angle)),
         center = getRelativeCenterPoint(),
         tMatrix = createTranslateMatrix(center.x, center.y),
-        finalMatrix = multiplyTransformMatrices(tMatrix, rotateMatrix),
+        // PERF: both matrices were just created (see multiplyFreshTransformMatrices)
+        finalMatrix = multiplyFreshTransformMatrices(tMatrix, rotateMatrix),
         dim = $getTransformedDimensions(),
         w = dim.x / 2,
         h = dim.y / 2;
