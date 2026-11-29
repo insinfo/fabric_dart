@@ -941,7 +941,10 @@ void main() {
             'textBackgroundColor': '',
             'deltaY': 0,
             'textDecorationThickness': 66.667,
-            'textDecorationColor': null,
+            // PORT NOTE: TS expects `textDecorationColor: undefined` with
+            // `toEqual` (undefined props are ignored): the key is absent at
+            // runtime (`pick` uses `key in this`, see the e2e snapshot
+            // text/drag_and_drop/snapshots/drag-image-fabric.json).
           };
       expect(iText.getStyleAtPosition(0, true), equals(expected(true, false)),
           reason: 'styles do match at 0');

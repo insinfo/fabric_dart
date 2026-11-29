@@ -51,6 +51,15 @@ import 'object_geometry.dart';
 /// TS: `type Ancestors = [FabricObject | Group] | [FabricObject | Group, ...Group[]] | Group[]`
 typedef Ancestors = List<BaseFabricObject>;
 
+/// Signature of [BaseFabricObject.$fromObject] (TS `static _fromObject`).
+typedef TFromObjectImpl = Future<T> Function<T>(
+  Map<String, dynamic> object, {
+  Map<String, dynamic>? options,
+  String? extraParam,
+  T Function(Map<String, dynamic> options)? create,
+  T Function(dynamic extra, Map<String, dynamic> options)? createWithExtra,
+});
+
 /// TS: `type AncestryComparison`
 class AncestryComparison {
   AncestryComparison({
@@ -783,7 +792,12 @@ class BaseFabricObject extends ObjectGeometry {
     final canvas = this.canvas;
     final needFullTransform =
         (group != null && group!.$transformDone != true) ||
-            (group != null && canvas is Canvas && ctx == canvas.contextTop);
+            // PORT NOTE: TS `canvas.contextTop` is `undefined` while
+            // `Canvas.toCanvasElement` runs (upper ctx detached); the Dart
+            // `contextTop` getter would throw, so read the nullable ctx.
+            (group != null &&
+                canvas is Canvas &&
+                ctx == canvas.elements.$upper?.ctx);
     final m = calcTransformMatrix(!needFullTransform);
     ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
   }
@@ -2093,7 +2107,13 @@ class BaseFabricObject extends ObjectGeometry {
   ///
   /// PORT NOTE: replaces TS `static _fromObject` (which uses `new this(...)`).
   /// Without [extraParam], [create] is used; with it, [createWithExtra].
-  static Future<T> $fromObject<T>(
+  /// Like the TS static it is reassignable (e.g. the data-updaters extension
+  /// wraps it: `BaseFabricObject.$fromObject = wrapper(...)`); every
+  /// `Klass.fromObject` reads it at call time. Default: [$defaultFromObject].
+  static TFromObjectImpl $fromObject = $defaultFromObject;
+
+  /// Default implementation of [$fromObject].
+  static Future<T> $defaultFromObject<T>(
     Map<String, dynamic> object, {
     Map<String, dynamic>? options,
     String? extraParam,

@@ -379,7 +379,18 @@ class Gradient extends CommonMethods {
 
   /// [options] is accepted for registry compatibility (`FromObjectFn`) and
   /// ignored, like in TS.
-  static Future<Gradient> fromObject(
+  ///
+  /// PORT NOTE: reassignable like the TS static (the data-updaters extension
+  /// wraps it). Default: [$defaultFromObject]. The class registry keeps the
+  /// value read at registration: whoever reassigns it must also update the
+  /// registry entries (TS registers the class itself).
+  static Future<Gradient> Function(
+    Map<String, dynamic> options, [
+    Map<String, dynamic>? _,
+  ]) fromObject = $defaultFromObject;
+
+  /// Default implementation of [fromObject].
+  static Future<Gradient> $defaultFromObject(
     Map<String, dynamic> options, [
     Map<String, dynamic>? _,
   ]) async {

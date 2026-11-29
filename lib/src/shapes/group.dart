@@ -649,7 +649,18 @@ class Group extends FabricObject with Collection {
   /// @private
   /// @param {Object} object Object to create a group from
   /// @returns {Promise<Group>}
-  static Future<Group> fromObject(
+  ///
+  /// PORT NOTE: reassignable like the TS static (the data-updaters extension
+  /// wraps it). Default: [$defaultFromObject]. The class registry keeps the
+  /// value read at registration: whoever reassigns it must also update the
+  /// registry entries (TS registers the class itself).
+  static Future<Group> Function(
+    Map<String, dynamic> object, [
+    Map<String, dynamic>? abortable,
+  ]) fromObject = $defaultFromObject;
+
+  /// Default implementation of [fromObject].
+  static Future<Group> $defaultFromObject(
     Map<String, dynamic> object, [
     Map<String, dynamic>? abortable,
   ]) =>

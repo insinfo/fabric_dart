@@ -787,7 +787,16 @@ class FabricImage extends FabricObject {
   /// @param {object} [options] Options object
   /// @param {AbortSignal} [options.signal] handle aborting, see https://developer.mozilla.org/en-US/docs/Web/API/AbortController/signal
   /// @returns {Promise<FabricImage>}
-  static Future<FabricImage> fromObject(Map<String, dynamic> object,
+  ///
+  /// PORT NOTE: reassignable like the TS static (the data-updaters extension
+  /// wraps it). Default: [$defaultFromObject]. The class registry keeps the
+  /// value read at registration: whoever reassigns it must also update the
+  /// registry entries (TS registers the class itself).
+  static Future<FabricImage> Function(Map<String, dynamic> object,
+      [Map<String, dynamic>? options]) fromObject = $defaultFromObject;
+
+  /// Default implementation of [fromObject].
+  static Future<FabricImage> $defaultFromObject(Map<String, dynamic> object,
       [Map<String, dynamic>? options]) async {
     final rest = Map<String, dynamic>.of(object);
     final f = rest.remove('filters'),

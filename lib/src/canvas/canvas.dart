@@ -717,7 +717,8 @@ class Canvas extends SelectableCanvas {
       return false;
     }
     final isTouch = evt.isA<web.TouchEvent>();
-    if (evt.type == 'touchend' &&
+    // `type` read dynamically: a partial event may lack it (JS `undefined`)
+    if (_eventProp(evt, 'type') == 'touchend' &&
         isTouch &&
         (evt as web.TouchEvent).touches.length == 0) {
       return true;

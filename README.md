@@ -30,6 +30,29 @@ The port mirrors the original source tree file by file. The conventions used
 maps, class registry, events) are documented in
 [doc/PORTING_GUIDE.md](doc/PORTING_GUIDE.md).
 
+## Extensions
+
+The official Fabric.js extensions are ported too and exported by
+`package:fabric_dart/extensions.dart` (mirrors `fabric/extensions`):
+aligning guidelines, cropping controls, linear gradient controls and the data
+updaters (origin / gradient migration of serialized data). `westures-integration`
+depends on an external JS library and is not ported.
+
+## Tests
+
+```sh
+# unit specs, extension specs and visual rendering cases (golden PNGs)
+dart test -p chrome
+
+# interaction e2e (real mouse/keyboard via puppeteer + local Chrome)
+dart test -p vm test/e2e
+```
+
+All upstream specs (`*.spec.ts`/`*.test.ts`) and the Playwright e2e suite
+(`packages/e2e`, compared pixel by pixel with the upstream PNG snapshots) are
+ported; see [doc/TEST_PLAN.md](doc/TEST_PLAN.md) and
+[doc/E2E_PLAN.md](doc/E2E_PLAN.md).
+
 ## License
 
 MIT, like Fabric.js. The original sources are kept in `referencies/fabric.js`

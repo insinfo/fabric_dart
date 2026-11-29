@@ -258,7 +258,17 @@ class ActiveSelection extends Group {
   }
 
   /// TS: inherited `static fromObject` (`new this(...)`).
-  static Future<ActiveSelection> fromObject(
+  ///
+  /// PORT NOTE: reassignable like [Group.fromObject] (in TS a reassigned
+  /// `Group.fromObject` is inherited by `ActiveSelection`; the data-updaters
+  /// extension wraps both). Default: [$defaultFromObject].
+  static Future<ActiveSelection> Function(
+    Map<String, dynamic> object, [
+    Map<String, dynamic>? abortable,
+  ]) fromObject = $defaultFromObject;
+
+  /// Default implementation of [fromObject].
+  static Future<ActiveSelection> $defaultFromObject(
     Map<String, dynamic> object, [
     Map<String, dynamic>? abortable,
   ]) =>

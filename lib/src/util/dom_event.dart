@@ -40,8 +40,12 @@ Point getPointer(web.Event event) {
   return Point(evt.clientX + scroll.left, evt.clientY + scroll.top);
 }
 
+/// PORT NOTE: `type` is read dynamically: a partial event (e.g. a plain object
+/// standing for a `TPointerEvent`) may lack it, and in JS it reads `undefined`
+/// instead of throwing a type error.
 bool isTouchEvent(web.Event event) =>
-    _touchEvents.contains(event.type) ||
+    _touchEvents.contains(
+        (event as JSObject).getProperty<JSAny?>('type'.toJS).dartify()) ||
     (event.isA<web.PointerEvent>() &&
         (event as web.PointerEvent).pointerType == 'touch');
 

@@ -22,26 +22,44 @@ typedef GradientType = String;
 typedef GradientCoordValue = Object;
 
 /// TS: `{ color: string; offset: number }`
+///
+/// PORT NOTE: in JS a color stop is a plain object, so any other key (e.g.
+/// the legacy `opacity` of fabric 6) survives `{ ...colorStop }` copies and
+/// serialization. Those keys are kept in [extraProperties].
 class ColorStop {
-  ColorStop({required this.color, required this.offset});
+  ColorStop({
+    required this.color,
+    required this.offset,
+    Map<String, dynamic>? extraProperties,
+  }) : extraProperties = extraProperties ?? <String, dynamic>{};
 
-  /// Accepts a `ColorStop` or a map `{ color, offset }`.
+  /// Accepts a `ColorStop` or a map `{ color, offset, ...rest }`.
   factory ColorStop.from(Object stop) {
     if (stop is ColorStop) return stop.clone();
     final map = stop as Map;
     return ColorStop(
       color: map['color'].toString(),
       offset: toDouble(map['offset']),
+      extraProperties: {
+        for (final e in map.entries)
+          if (e.key != 'color' && e.key != 'offset') e.key as String: e.value,
+      },
     );
   }
 
   String color;
   double offset;
 
-  /// TS: `{ ...colorStop }`
-  ColorStop clone() => ColorStop(color: color, offset: offset);
+  /// Keys other than `color` / `offset` (see class doc).
+  final Map<String, dynamic> extraProperties;
 
-  Map<String, dynamic> toMap() => {'offset': offset, 'color': color};
+  /// TS: `{ ...colorStop }`
+  ColorStop clone() => ColorStop(
+      color: color, offset: offset, extraProperties: {...extraProperties});
+
+  /// TS: `{ ...colorStop }`
+  Map<String, dynamic> toMap() =>
+      {...extraProperties, 'offset': offset, 'color': color};
 
   @override
   bool operator ==(Object other) =>

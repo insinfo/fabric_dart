@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 import 'dart:math' as math;
 
 import 'package:web/web.dart' as web;
@@ -150,7 +151,10 @@ class DraggableTextDelegate {
             ? eventTarget as web.Element
             : target.hiddenTextarea!;
     getDocumentFromElement(element)!.body!.appendChild(dragImage);
-    e.dataTransfer?.setDragImage(dragImage, offset.x.toInt(), offset.y.toInt());
+    // PORT NOTE: package:web types the offset as `int`; TS passes the
+    // fractional offset (the browser converts it), so call it untyped.
+    (e.dataTransfer as JSObject?)?.callMethod<JSAny?>('setDragImage'.toJS,
+        dragImage, offset.x.toJS, offset.y.toJS);
   }
 
   /// @returns {boolean} determines whether {@link target} should/shouldn't become a drag source
@@ -191,7 +195,11 @@ class DraggableTextDelegate {
   bool canDrop(web.DragEvent e) {
     if (target.editable &&
         target.getActiveControl() == null &&
-        !e.defaultPrevented) {
+        // read dynamically: a partial event may lack it (JS `undefined`)
+        (e as JSObject)
+                .getProperty<JSAny?>('defaultPrevented'.toJS)
+                .dartify() !=
+            true) {
       if (isActive() && _$$dragStartSelection != null) {
         //  drag source trying to drop over itself
         //  allow dropping only outside of drag start selection

@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+  DIAGNOSTIC ONLY (golden policy, doc/E2E_PLAN.md): same page as index.html
+  but running the upstream fabric.js build
+  (referencies/fabric.js/dist/index.min.js, UMD → globalThis.fabric, local
+  only) with upstream_harness.js (JS port of tests/test.ts + the bridge).
+  The test's JS app is injected by `upstreamTest` (test/e2e/support/e2e.dart).
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Fabric e2e Testing Suite (upstream)</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        padding: 0;
+        margin: 0;
+        background-color: black;
+      }
+      [data-fabric='wrapper'] {
+        background-color: white;
+      }
+    </style>
+    <script src="/referencies/fabric.js/dist/index.min.js"></script>
+    <script src="/test/e2e/app/upstream_harness.js"></script>
+  </head>
+  <body>
+    <canvas id="canvas" width="800" height="600"></canvas>
+  </body>
+</html>

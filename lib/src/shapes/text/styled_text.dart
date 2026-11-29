@@ -358,7 +358,14 @@ abstract class StyledText extends FabricObject {
   CompleteTextStyleDeclaration getCompleteStyleDeclaration(
       int lineIndex, int charIndex) {
     return <String, dynamic>{
-      for (final key in constructor$styleProperties) key: getProperty(key),
+      for (final key in constructor$styleProperties)
+        // TS `pick` keeps only `key in this`: `textDecorationColor` is the
+        // only style property declared without a default (undefined, not
+        // picked, until it is set)
+        if (key != TEXT_DECORATION_COLOR ||
+            getProperty(key) != null ||
+            hasProperty(key))
+          key: getProperty(key),
       ...$getStyleDeclaration(lineIndex, charIndex),
     };
   }

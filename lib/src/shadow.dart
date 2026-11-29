@@ -102,7 +102,19 @@ class Shadow extends CommonMethods {
         ? Shadow.parseShadow(arg0)
         : arg0 == null
             ? const <String, dynamic>{}
-            : Map<String, dynamic>.from(arg0 as Map);
+            : arg0 is Shadow
+                // TS `Object.assign(this, shadowInstance)` copies its own
+                // properties (e.g. `new Shadow(brush.shadow)`).
+                ? <String, dynamic>{
+                    'color': arg0.color,
+                    'blur': arg0.blur,
+                    'offsetX': arg0.offsetX,
+                    'offsetY': arg0.offsetY,
+                    'affectStroke': arg0.affectStroke,
+                    'includeDefaultValues': arg0.includeDefaultValues,
+                    'nonScaling': arg0.nonScaling,
+                  }
+                : Map<String, dynamic>.from(arg0 as Map);
     assign(Shadow.ownDefaults);
     assign(options);
     id = uid();
