@@ -385,7 +385,7 @@ class InteractiveFabricObject extends BaseFabricObject {
     }
   }
 
-  static const List<String> _ownKeys = <String>[
+  static const Set<String> _ownKeys = <String>{
     'noScaleCache',
     'snapAngle',
     'snapThreshold',
@@ -423,7 +423,7 @@ class InteractiveFabricObject extends BaseFabricObject {
     'controls',
     'isMoving',
     '_scaling',
-  ];
+  };
 
   @override
   bool hasProperty(String key) =>

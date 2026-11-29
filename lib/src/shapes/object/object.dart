@@ -615,7 +615,7 @@ class BaseFabricObject extends ObjectGeometry {
     }
   }
 
-  static const List<String> _ownKeys = <String>[
+  static const Set<String> _ownKeys = <String>{
     'type',
     'minScaleLimit',
     'opacity',
@@ -650,7 +650,7 @@ class BaseFabricObject extends ObjectGeometry {
     'ownCaching',
     '_transformDone',
     'parent',
-  ];
+  };
 
   @override
   bool hasProperty(String key) =>
