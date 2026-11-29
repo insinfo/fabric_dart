@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Startup benchmark, Dart side (`?build=O4|O2` → benchmark/build/dart_startup.<build>.js). -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>fabric startup (dart)</title>
+    <link rel="icon" href="data:," />
+    <style>body { margin: 0; padding: 0; background: #fff; } canvas { display: block; }</style>
+  </head>
+  <body>
+    <script>
+      (function () {
+        var b = new URLSearchParams(location.search).get('build') || 'O4';
+        if (!/^[A-Za-z0-9_]+$/.test(b)) b = 'O4';
+        window.__startupScript = '/benchmark/build/dart_startup.' + b + '.js';
+        window.__t0 = performance.now();
+        document.write('<script src="' + window.__startupScript + '"><\/script>');
+      })();
+    </script>
+  </body>
+</html>

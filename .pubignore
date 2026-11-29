@@ -18,3 +18,4 @@ test/fixtures/
 test/visual/
 .github/
 test/assets/upstream_fabric/
+benchmark/

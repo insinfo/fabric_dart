@@ -11,3 +11,6 @@ referencies/
 web/*.js
 web/*.js.deps
 web/*.js.map
+
+# benchmark build output (compiled bundles, artifacts)
+benchmark/build/

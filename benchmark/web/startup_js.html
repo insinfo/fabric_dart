@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- Startup benchmark, JS side (upstream build + inline startup code, mirror of dart_startup.dart). -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>fabric startup (js)</title>
+    <link rel="icon" href="data:," />
+    <style>body { margin: 0; padding: 0; background: #fff; } canvas { display: block; }</style>
+  </head>
+  <body>
+    <script>
+      window.__startupScript = '/test/assets/upstream_fabric/index.min.js';
+      window.__t0 = performance.now();
+    </script>
+    <script src="/test/assets/upstream_fabric/index.min.js"></script>
+    <script>
+// Startup benchmark, JS side. MIRROR OF dart_startup.dart.
+// Measures, on a cold page load: script fetch, parse+evaluate of the library
+// bundle, and the time to the first rendered canvas.
+(function () {
+  'use strict';
+  const tLib = performance.now();
+  const fabric = globalThis.fabric;
+  const el = document.createElement('canvas');
+  el.width = 1000;
+  el.height = 800;
+  document.body.append(el);
+  const canvas = new fabric.StaticCanvas(el, {
+    width: 1000,
+    height: 800,
+    enableRetinaScaling: false,
+    renderOnAddRemove: false,
+  });
+  canvas.add(new fabric.Rect({ left: 10, top: 10, width: 100, height: 60, fill: '#4363d8' }));
+  canvas.renderAll();
+  canvas.getContext().getImageData(0, 0, 1, 1);
+  const tReady = performance.now();
+  const entry = performance.getEntriesByName(
+    new URL(window.__startupScript, location.href).href,
+  )[0];
+  window.__startup = JSON.stringify({
+    t0: window.__t0,
+    libEvaluated: tLib,
+    ready: tReady,
+    fetchStart: entry ? entry.fetchStart : null,
+    responseEnd: entry ? entry.responseEnd : null,
+    transferSize: entry ? entry.transferSize : null,
+    decodedBodySize: entry ? entry.decodedBodySize : null,
+  });
+})();
+    </script>
+  </body>
+</html>
