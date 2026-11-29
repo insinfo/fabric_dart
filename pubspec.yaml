@@ -2,7 +2,7 @@ name: fabric_dart
 description: >-
   A pure-Dart port of Fabric.js for Dart web applications, featuring
   a canvas object model, interactive editing, and SVG parsing.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/insinfo/fabric_dart
 issue_tracker: https://github.com/insinfo/fabric_dart/issues
 topics:

@@ -104,6 +104,42 @@ All upstream specs (`*.spec.ts`/`*.test.ts`) and the Playwright e2e suite
 ported; see [doc/TEST_PLAN.md](doc/TEST_PLAN.md) and
 [doc/E2E_PLAN.md](doc/E2E_PLAN.md).
 
+## Performance
+
+Measured against the original fabric.js 7.5.0-beta.1 build (`index.min.js`)
+running the **same scenarios in the same Chrome**, with the port compiled by
+dart2js `-O4`. Every scenario checks that both produce identical results
+(object counts, JSON/SVG hashes, rendered pixels). Ratio = Dart time / JS
+time: **below 1× the port is faster**.
+
+| scenario | Dart `-O4` | fabric.js | Dart/JS | Dart/JS in 0.1.0 |
+|---|---:|---:|---:|---:|
+| render 1000 objects (cache / no cache) | 41.4 / 35.9 ms | 40.4 / 33.4 ms | **1.02× / 1.07×** | 1.03× / 1.10× |
+| render 5000 objects (cache / no cache) | 105.9 / 196.3 ms | 105.3 / 184.8 ms | **1.01× / 1.06×** | 1.00× / 1.07× |
+| `findTarget`, 10k points over 1000 objects | 1208 ms | 2170 ms | **0.56×** | 1.05× |
+| `getScenePoint`, 10k points | 127 ms | 112 ms | **1.14×** | 1.56× |
+| create + add 1000 / 5000 mixed objects | 60.9 / 262 ms | 39.2 / 191 ms | **1.55× / 1.37×** | 2.40× / 2.29× |
+| `toObject` / `toJSON` (1000 objects) | 4.6 / 10.8 ms | 4.4 / 5.5 ms | **1.05× / 1.96×** | 3.02× / 3.45× |
+| `loadFromJSON` (1000 objects) | 115 ms | 58.5 ms | **1.97×** | 2.44× |
+| `loadSVGFromString` car / gold-logo / clippath-7 | 104 / 335 / 14.4 ms | 64 / 171 / 7.8 ms | **1.62× / 1.96× / 1.84×** | 1.97× / 2.78× / 2.24× |
+| `toSVG` car / gold-logo / clippath-7 | 13.6 / 103 / 1.9 ms | 13.7 / 141 / 2.5 ms | **0.99× / 0.73× / 0.76×** | 2.47× / 2.96× / 2.52× |
+| create 200 wrapping `Textbox` / render them | 228 / 29.0 ms | 165 / 24.2 ms | **1.38× / 1.20×** | 2.27× / 1.28× |
+| 100 `IText` with per-char styles: create / render | 139 / 256 ms | 81.3 / 141 ms | **1.71× / 1.81×** | 2.26× / 2.11× |
+| `setCoords` + `getBoundingRect` ×1000 | 12.5 ms | 13.1 ms | **0.95×** | 2.08× |
+| `intersectsWithObject`, 10k pairs | 10.4 ms | 23.9 ms | **0.44×** | 2.59× |
+| 2D filters (Grayscale + Brightness + Convolute, 1000×1000) | 105 ms | 112 ms | **0.94×** | 1.89× |
+
+Startup (cold load, script tag → first canvas ready) is the same: 36.8 ms
+(Dart) vs 38.5 ms (JS). Bundle size depends on what you use, since dart2js
+tree-shakes: a minimal app (`StaticCanvas` + `Rect`) is 57.6 KB gzip, an app
+using almost the whole API 187 KB gzip; the full fabric.js build is 93 KB gzip.
+Use `-O4` in production (`-O2` is up to 2× slower on the CPU-heavy scenarios).
+
+Measured on an Intel i5-10500T, Windows 11, Chrome 158, Dart 3.6.2 (median of
+3 headless runs). Reproduce with `dart run benchmark/run.dart`; see
+[benchmark/README.md](benchmark/README.md) and the raw results in
+[benchmark/results/](benchmark/results/).
+
 ## License
 
 MIT, like Fabric.js (see [LICENSE](LICENSE)). Bundled third-party ports keep
