@@ -36,6 +36,8 @@ test/e2e/support/                 ── roda na VM
   canvas_util.dart / object_util.dart   CanvasUtil, ObjectUtil, TextUtil, matchesObject
   snapshot.dart   comparação PNG (pixelmatch 0.2 + maxDiffPixelRatio), artefatos
   json_snapshot.dart  snapshots JSON/texto (JSON.stringify(x, null, 2), comparação exata)
+  touch.dart      toque real via CDP: Touchscreen, TouchEventRecorder, waitScrollSettled
+                  (import próprio, fora do barrel; ver "Toque")
   build.dart      dart compile js com cache;  server.dart  shelf_static
 ```
 
@@ -195,6 +197,33 @@ Playwright = `new DragEvent(type, {bubbles: true, cancelable: true, composed: tr
 em `text/drag_and_drop`). Validado pelos snapshots JSON de eventos de
 `text/drag_and_drop` (sequência `dragstart`/`dragenter`/`dragleave`/`drop`/`dragend`
 idêntica ao upstream).
+
+#### Toque (`touch.dart`, `import '../../support/touch.dart'`)
+
+Não é port de util do upstream (o Playwright só tem `touchscreen.tap`). Toque **real**:
+os eventos passam pelo pipeline de input do Chrome, então toques não cancelados geram
+gestos nativos (rolagem) respeitando `touch-action`, também no headless.
+
+- `final touch = Touchscreen(page); await touch.enable();` =
+  `Emulation.setTouchEmulationEnabled` (o `hasTouch` do Playwright).
+- `touch.drag(from, to, steps: 10)` (um dedo); multitoque com
+  `start([TouchFinger(id, p), ...])` / `move([...])` / `end([ids])` =
+  `Input.dispatchTouchEvent` (dedos não listados em `move` ficam parados; `end()` sem
+  args levanta todos).
+- `TouchEventRecorder(page)..install()` grava `touchstart/move/end/cancel` vistos em
+  `window` (listener passivo, fase bubble: roda depois dos listeners do fabric) com
+  `defaultPrevented`; `take()` devolve e limpa.
+- `scrollY(page)` / `waitScrollSettled(page)` (a rolagem nativa é assíncrona: espera
+  `scrollY` estável por 10 frames).
+- Limitação: `Input.synthesizeScrollGesture` com `gestureSourceType: touch` só entrega
+  touchstart/touchend e não rola (Chrome headless, mesmo fora do canvas) — não use.
+  Exemplo: `test/e2e/controls/touch_scrolling/touch_scrolling_test.dart`.
+- Multitoque (pinça, rotação, toque duplo/triplo com 2 dedos): cada `move` vira um
+  `pointermove` `pointerType: 'touch'` por dedo movido; espere ~1 frame entre `move`s
+  para o Chrome não coalescer os pointermoves. Com a emulação ligada
+  `matchMedia('(pointer: coarse)')` passa a casar (ligue-a **antes** de criar o que lê
+  isso, ex. o `Smoothable` do westures). Exemplo:
+  `test/e2e/extensions/westures_integration/westures_integration_test.dart`.
 
 #### Snapshots JSON/texto (`json_snapshot.dart`, exportado por `e2e.dart`)
 

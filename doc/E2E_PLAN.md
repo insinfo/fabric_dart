@@ -96,15 +96,20 @@ e `text/{adding_text, text_editing, drag_and_drop}` (drag&drop HTML5 nativo via
 `Input.setInterceptDrags`/`dispatchDragEvent`, como o Playwright no Chromium;
 snapshots JSON com `json_snapshot.dart`). `dragon.jpg` (upstream baixa de
 fabricjs.com) é servido de `test/fixtures/` para a suíte rodar offline.
-`tests/controls/touch-scrolling` não tem spec upstream (só `index.ts`).
+`tests/controls/touch-scrolling` não tem spec upstream (só `index.ts`, página de
+verificação manual): o app foi portado e ganhou um teste automatizado NOVO com toque
+real via CDP (`test/e2e/support/touch.dart`), conferido contra o JS upstream.
+A extensão `westures-integration` foi portada junto com um port fiel do westures 1.1.1
+(`lib/src/extensions/westures_integration/westures/`, MIT); como o upstream não tem
+testes para ela, os unitários e o e2e de multitoque são novos.
 
 ## Status (fase 4 concluída)
 
 | suíte | comando | resultado |
 |---|---|---|
 | render cases (14 arquivos de testcases + inline) | `dart test -p chrome test/e2e/visual_output` | todos passando; skips só `disabled: 'browser'` |
-| extensões (5 specs) | `dart test -p chrome test/extensions` | 103 passando |
-| interação (22 specs) | `dart test -p vm test/e2e` | 34 passando |
+| extensões (5 specs + testes novos do westures) | `dart test -p chrome test/extensions` | 142 passando |
+| interação (22 specs + touch-scrolling e westures novos) | `dart test -p vm test/e2e` | 45 passando |
 | suíte browser completa | `dart test -p chrome` | 2684 passando, 10 skips justificados |
 
 ## Goldens locais (diferença de plataforma comprovada pelo oráculo)

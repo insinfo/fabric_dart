@@ -12,7 +12,9 @@ import '../controls/linear_gradient/app.dart' as linear_gradient;
 import '../controls/path_controls/app.dart' as path_controls;
 import '../controls/polygon_controls/app.dart' as polygon_controls;
 import '../controls/rendering/app.dart' as rendering;
+import '../controls/touch_scrolling/app.dart' as touch_scrolling;
 import '../controls/viewport_rotation/app.dart' as viewport_rotation;
+import '../extensions/westures_integration/app.dart' as westures_integration;
 import '../guidelines/align_between_objects/app.dart' as align_between_objects;
 import '../issues/issue_7056_spray_brush_dots_jump_on_mouseup/app.dart'
     as issue_7056;
@@ -41,7 +43,9 @@ final Map<String, E2EApp> e2eApps = {
   'controls/path_controls': const E2EApp(path_controls.setup),
   'controls/polygon_controls': const E2EApp(polygon_controls.setup),
   'controls/rendering': const E2EApp(rendering.setup),
+  'controls/touch_scrolling': const E2EApp(touch_scrolling.setup),
   'controls/viewport_rotation': const E2EApp(viewport_rotation.setup),
+  'extensions/westures_integration': const E2EApp(westures_integration.setup),
   'guidelines/align_between_objects': const E2EApp(align_between_objects.setup),
   'issues/issue_7056_spray_brush_dots_jump_on_mouseup':
       const E2EApp(issue_7056.setup),

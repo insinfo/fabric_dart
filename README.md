@@ -34,9 +34,11 @@ maps, class registry, events) are documented in
 
 The official Fabric.js extensions are ported too and exported by
 `package:fabric_dart/extensions.dart` (mirrors `fabric/extensions`):
-aligning guidelines, cropping controls, linear gradient controls and the data
-updaters (origin / gradient migration of serialized data). `westures-integration`
-depends on an external JS library and is not ported.
+aligning guidelines, cropping controls, linear gradient controls, the data
+updaters (origin / gradient migration of serialized data) and the westures
+integration (pinch / rotate / double and triple tap). The gesture recognizer it
+needs is a Dart port of [westures](https://github.com/mvanderkamp/westures)
+1.1.1 (MIT), so no JS library is required.
 
 ## Tests
 
