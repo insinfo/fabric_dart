@@ -124,7 +124,7 @@ void e2eTest(
 
 /// DIAGNOSTIC ONLY (golden policy, doc/E2E_PLAN.md): runs [body] (the same
 /// body as the Dart [e2eTest]) against the upstream fabric.js build
-/// (`referencies/fabric.js/dist/index.min.js`, local only) on
+/// (`test/assets/upstream_fabric/index.min.js`) on
 /// `test/e2e/app/upstream.html`. [jsApp] is the TS `index.ts` with types
 /// stripped (`fabric.*` namespace) plus the spec closures registered with
 /// `registerCanvasCommand`/`registerObjectCommand`/`registerCommand` under

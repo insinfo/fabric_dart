@@ -3,7 +3,7 @@
 //
 // * `/e2e_app/*`   → `.dart_tool/e2e/*` (compiled browser app)
 // * everything else → the package root (`/test/e2e/app/index.html`,
-//   `/test/visual/assets/*`, `/test/fixtures/*`, `/referencies/...`).
+//   `/test/visual/assets/*`, `/test/fixtures/*`, `/test/assets/*`).
 @TestOn('vm')
 library;
 

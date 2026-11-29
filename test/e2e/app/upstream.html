@@ -2,8 +2,8 @@
 <!--
   DIAGNOSTIC ONLY (golden policy, doc/E2E_PLAN.md): same page as index.html
   but running the upstream fabric.js build
-  (referencies/fabric.js/dist/index.min.js, UMD → globalThis.fabric, local
-  only) with upstream_harness.js (JS port of tests/test.ts + the bridge).
+  (test/assets/upstream_fabric/index.min.js, UMD → globalThis.fabric,
+  unmodified copy of 7.5.0-beta.1; also fabric-extensions.min.js there) with upstream_harness.js (JS port of tests/test.ts + the bridge).
   The test's JS app is injected by `upstreamTest` (test/e2e/support/e2e.dart).
 -->
 <html>
@@ -21,7 +21,7 @@
         background-color: white;
       }
     </style>
-    <script src="/referencies/fabric.js/dist/index.min.js"></script>
+    <script src="/test/assets/upstream_fabric/index.min.js"></script>
     <script src="/test/e2e/app/upstream_harness.js"></script>
   </head>
   <body>

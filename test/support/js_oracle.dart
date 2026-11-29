@@ -1,6 +1,6 @@
 // DIAGNOSTIC ONLY (never used by committed tests' assertions): runs the
-// upstream fabric.js build (`referencies/fabric.js/dist/index.min.js`, which
-// is local-only and not in git) inside the same Chrome as the Dart tests, so a
+// upstream fabric.js build (`test/assets/upstream_fabric/index.min.js`, an
+// unmodified copy of fabric.js 7.5.0-beta.1) inside the same Chrome as the Dart tests, so a
 // golden mismatch can be classified:
 //
 //  * upstream JS ALSO mismatches the golden by a similar ratio → platform
@@ -35,7 +35,7 @@ Future<void> loadUpstreamFabric() => _loading ??= () async {
       final script = web.document.createElement('script')
           as web.HTMLScriptElement
         ..src = packageRootUri()
-            .resolve('referencies/fabric.js/dist/index.min.js')
+            .resolve('test/assets/upstream_fabric/index.min.js')
             .toString();
       script.onload = ((web.Event _) => completer.complete()).toJS;
       script.onerror = ((web.Event _) =>

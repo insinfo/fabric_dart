@@ -257,7 +257,7 @@ registerCanvasCommand('setZoom', (canvas, { zoom }) => { ... });  // mesmos nome
 upstreamTest('js', jsApp, (page, canvasUtil) => body(page, canvasUtil));
 ```
 
-`upstreamTest` usa `test/e2e/app/upstream.html` (UMD `referencies/fabric.js/dist/index.min.js`
+`upstreamTest` usa `test/e2e/app/upstream.html` (UMD `test/assets/upstream_fabric/index.min.js`
 + `upstream_harness.js`, com os mesmos comandos embutidos); com `E2E_VERBOSE=1` imprime
 a razão JS×golden e com `E2E_SAVE_ALL=1` grava a saída do JS em
 `.dart_tool/e2e/failures/upstream/<id>/<nome>-actual.png`. Compare Dart×JS guardando os

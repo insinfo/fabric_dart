@@ -38,7 +38,8 @@ Helpers em `test/support/`:
   `grep -o 'E2E_ACTUAL [^ ]* data:[^ ]*' log | awk '{print $3}' | sed 's/^data:image\/png;base64,//' | base64 -d > x.png`
   e abra o PNG com Read para comparar visualmente com o golden.
 - `js_oracle.dart` (**só diagnóstico**) — `renderUpstream(jsBody, width:, height:)`
-  roda o fabric.js original (`referencies/fabric.js/dist/index.min.js`) no mesmo
+  roda o fabric.js original (`test/assets/upstream_fabric/index.min.js`, cópia
+  do build 7.5.0-beta.1 — versionada, para o oráculo funcionar sem `referencies/`) no mesmo
   Chrome e devolve a imagem.
 
 ### Política de golden divergente
