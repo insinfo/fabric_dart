@@ -259,10 +259,16 @@ class Point implements XY {
   /// @param  {TMat2D} t The transform
   /// @param  {Boolean} [ignoreOffset] Indicates that the offset should not be applied
   /// @return {Point} The transformed point
-  Point transform(TMat2D t, [bool ignoreOffset = false]) => Point(
-        t[0] * x + t[2] * y + (ignoreOffset ? 0 : t[4]),
-        t[1] * x + t[3] * y + (ignoreOffset ? 0 : t[5]),
-      );
+  Point transform(TMat2D t, [bool ignoreOffset = false]) {
+    // PERF: each entry is read once into a local (fewer interceptor/bounds
+    // checked list reads); same operations in the same order as the TS.
+    final t0 = t[0], t1 = t[1], t2 = t[2], t3 = t[3];
+    final x = this.x, y = this.y;
+    if (ignoreOffset) {
+      return Point(t0 * x + t2 * y + 0, t1 * x + t3 * y + 0);
+    }
+    return Point(t0 * x + t2 * y + t[4], t1 * x + t3 * y + t[5]);
+  }
 }
 
 // ignore: non_constant_identifier_names

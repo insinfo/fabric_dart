@@ -130,12 +130,21 @@ Point transformPoint(XY p, TMat2D t, [bool ignoreOffset = false]) =>
 /// @param {Array} t The transform
 /// @return {Array} The inverted transform
 TMat2D invertTransform(TMat2D t) {
-  final a = 1 / (t[0] * t[3] - t[1] * t[2]);
-  final TMat2D r = <double>[a * t[3], -a * t[1], -a * t[2], a * t[0], 0, 0];
-  final p = Point(t[4], t[5]).transform(r, true);
-  r[4] = -p.x;
-  r[5] = -p.y;
-  return r;
+  // PERF: each entry is read once into a local (fewer interceptor/bounds
+  // checked list reads) and `Point(t[4], t[5]).transform(r, true)` is
+  // computed inline, with the same operations in the same order.
+  final t0 = t[0], t1 = t[1], t2 = t[2], t3 = t[3];
+  final a = 1 / (t0 * t3 - t1 * t2);
+  final r0 = a * t3, r1 = -a * t1, r2 = -a * t2, r3 = a * t0;
+  final t4 = t[4], t5 = t[5];
+  return <double>[
+    r0,
+    r1,
+    r2,
+    r3,
+    -(r0 * t4 + r2 * t5 + 0),
+    -(r1 * t4 + r3 * t5 + 0),
+  ];
 }
 
 /// Multiply matrix A by matrix B to nest transformations
@@ -143,14 +152,31 @@ TMat2D invertTransform(TMat2D t) {
 /// @param  {TMat2D} b Second transformMatrix
 /// @param  {Boolean} is2x2 flag to multiply matrices as 2x2 matrices
 /// @return {TMat2D} The product of the two transform matrices
-TMat2D multiplyTransformMatrices(TMat2D a, TMat2D b, [bool? is2x2]) => <double>[
-      a[0] * b[0] + a[2] * b[1],
-      a[1] * b[0] + a[3] * b[1],
-      a[0] * b[2] + a[2] * b[3],
-      a[1] * b[2] + a[3] * b[3],
-      is2x2 == true ? 0 : a[0] * b[4] + a[2] * b[5] + a[4],
-      is2x2 == true ? 0 : a[1] * b[4] + a[3] * b[5] + a[5],
+TMat2D multiplyTransformMatrices(TMat2D a, TMat2D b, [bool? is2x2]) {
+  // PERF: each entry is read once into a local (fewer interceptor/bounds
+  // checked list reads); same operations in the same order as the TS.
+  final a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3];
+  final b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3];
+  if (is2x2 == true) {
+    return <double>[
+      a0 * b0 + a2 * b1,
+      a1 * b0 + a3 * b1,
+      a0 * b2 + a2 * b3,
+      a1 * b2 + a3 * b3,
+      0,
+      0,
     ];
+  }
+  final b4 = b[4], b5 = b[5];
+  return <double>[
+    a0 * b0 + a2 * b1,
+    a1 * b0 + a3 * b1,
+    a0 * b2 + a2 * b3,
+    a1 * b2 + a3 * b3,
+    a0 * b4 + a2 * b5 + a[4],
+    a1 * b4 + a3 * b5 + a[5],
+  ];
+}
 
 /// Multiplies the matrices array such that a matrix defines the plane for the rest of the matrices **after** it
 ///
