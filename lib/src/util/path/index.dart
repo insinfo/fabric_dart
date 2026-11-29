@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import '../../cache.dart';
 import '../../config.dart';
 import '../../constants.dart' show halfPI, PiBy180;
-import '../../parser/constants.dart' show reNum;
 import '../../parser/js_compat.dart';
 import '../../point.dart';
 import '../../typedefs.dart';
@@ -819,20 +818,65 @@ TPointAngle? getPointOnPath(
   return null;
 }
 
-final RegExp _rePathCmdAll = RegExp(rePathCommand, caseSensitive: false);
 final RegExp _regExpArcCommandPoints = RegExp(reArcCommandPoints);
-final RegExp _reMyNum = RegExp(reNum, caseSensitive: false);
-const Map<String, int> _commandLengths = {
-  'm': 2,
-  'l': 2,
-  'h': 1,
-  'v': 1,
-  'c': 6,
-  's': 4,
-  'q': 4,
-  't': 2,
-  'a': 7,
-};
+
+/// Number of parameters of the (lower case) command [lowerCode], `0` when
+/// the code unit is not a path command (`[mzlhvcsqta]`, case-insensitive).
+int _commandLength(int lowerCode) {
+  switch (lowerCode) {
+    case 0x6d: // m
+    case 0x6c: // l
+    case 0x74: // t
+      return 2;
+    case 0x68: // h
+    case 0x76: // v
+      return 1;
+    case 0x63: // c
+      return 6;
+    case 0x73: // s
+    case 0x71: // q
+      return 4;
+    case 0x61: // a
+      return 7;
+    case 0x7a: // z
+      return -1;
+    default:
+      return 0;
+  }
+}
+
+/// Index of the first path command letter in `s[i, end)`, or [end].
+///
+/// PORT NOTE: replaces the global search of `rePathCommand`
+/// (`/[mzlhvcsqta][^mzlhvcsqta]*/gi`): every match starts at a command letter
+/// and ends right before the next one.
+int _nextCommand(String s, int i, int end) {
+  while (i < end && _commandLength(s.codeUnitAt(i) | 0x20) == 0) {
+    i++;
+  }
+  return i;
+}
+
+/// The numbers of `s[i, end)`, as `s.substring(i, end).match(/reNum/g)`
+/// followed by `parseFloat` of every match.
+///
+/// PORT NOTE: hand written scanner equivalent to the global search of
+/// `reNum` (`[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?`): where no number
+/// starts the search moves on by one character, like `RegExp#exec`.
+List<double> _scanNumbers(String s, int i, int end) {
+  final out = <double>[];
+  while (i < end) {
+    final value = scanJsDecimal(s, i, end);
+    final next = scanJsNumberEnd;
+    if (next < 0) {
+      i++;
+    } else {
+      out.add(value);
+      i = next;
+    }
+  }
+  return out;
+}
 
 ///
 /// @param {string} pathString
@@ -845,30 +889,38 @@ const Map<String, int> _commandLengths = {
 /// ];
 TComplexPathData parsePath(String pathString) {
   final TComplexPathData chain = [];
-  final all = _rePathCmdAll.allMatches(pathString).map((m) => m.group(0)!);
-  for (final matchStr in all) {
+  final len = pathString.length;
+  // PORT NOTE: `pathString.match(rePathCommand)` is replaced by a scan for
+  // the command letters (see [_nextCommand]).
+  var cmdStart = _nextCommand(pathString, 0, len);
+  while (cmdStart < len) {
+    final cmdEnd = _nextCommand(pathString, cmdStart + 1, len);
     // take match string and save the first letter as the command
-    final commandLetter = matchStr[0];
+    final commandLetter = pathString[cmdStart];
+    final commandLength =
+        _commandLength(pathString.codeUnitAt(cmdStart) | 0x20);
     // in case of Z we have very little to do
-    if (commandLetter == 'z' || commandLetter == 'Z') {
+    if (commandLength < 0) {
       chain.add(<Object>[commandLetter]);
+      cmdStart = cmdEnd;
       continue;
     }
-    final commandLength = _commandLengths[commandLetter.toLowerCase()]!;
 
-    var paramArr = <String>[];
-    if (commandLetter == 'a' || commandLetter == 'A') {
+    List<double> paramArr;
+    if (commandLength == 7) {
       // the arc command ha some peculariaties that requires a special regex other than numbers
       // it is possible to avoid using a space between the sweep and large arc flags, making them either
       // 00, 01, 10 or 11, making them identical to a plain number for the regex reMyNum
       // reset the regexp
+      paramArr = <double>[];
+      final matchStr = pathString.substring(cmdStart, cmdEnd);
       for (final out in _regExpArcCommandPoints.allMatches(matchStr)) {
         for (var g = 1; g <= out.groupCount; g++) {
-          paramArr.add(out.group(g)!);
+          paramArr.add(parseFloat(out.group(g)!));
         }
       }
     } else {
-      paramArr = _reMyNum.allMatches(matchStr).map((m) => m.group(0)!).toList();
+      paramArr = _scanNumbers(pathString, cmdStart + 1, cmdEnd);
     }
 
     // inspect the length of paramArr, if is longer than commandLength
@@ -883,7 +935,7 @@ TComplexPathData parsePath(String pathString) {
             : commandLetter,
       ];
       for (var j = 0; j < commandLength; j++) {
-        newCommand.add(parseFloat(paramArr[i + j]));
+        newCommand.add(paramArr[i + j]);
       }
       chain.add(newCommand);
     }
@@ -892,6 +944,7 @@ TComplexPathData parsePath(String pathString) {
     if (correctLength < totalLength || totalLength == 0) {
       return chain;
     }
+    cmdStart = cmdEnd;
   }
   return chain;
 }
@@ -1026,13 +1079,24 @@ TSimplePathData getRegularPolygonPath(int numVertexes, double radius) {
 /// @param {TSimplePathData} pathData fabricJS parsed path commands
 /// @param {number} fractionDigits number of fraction digits to "leave"
 /// @return {String} joined path 'M 0 0 L 20 30'
-String joinPath(TSimplePathData pathData, [int? fractionDigits]) =>
-    pathData.map((segment) {
-      var i = 0;
-      return segment.map((arg) {
-        if (i++ == 0) return jsToString(arg);
-        return fractionDigits == null
-            ? jsToString(arg)
-            : jsNumToString(toFixed(arg as num, fractionDigits));
-      }).join(' ');
-    }).join(' ');
+String joinPath(TSimplePathData pathData, [int? fractionDigits]) {
+  // PORT NOTE: same string as the nested `map`/`join(' ')` of the TS, built
+  // in a single buffer.
+  final buffer = StringBuffer();
+  for (var s = 0; s < pathData.length; s++) {
+    if (s > 0) buffer.write(' ');
+    final segment = pathData[s];
+    for (var i = 0; i < segment.length; i++) {
+      final arg = segment[i];
+      if (i > 0) {
+        buffer.write(' ');
+        if (fractionDigits != null) {
+          buffer.write(toFixedString(arg as num, fractionDigits));
+          continue;
+        }
+      }
+      buffer.write(jsToString(arg));
+    }
+  }
+  return buffer.toString();
+}

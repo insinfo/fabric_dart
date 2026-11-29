@@ -74,14 +74,19 @@ double pixelAt(List<int> data, int i) =>
 
 /// JS store into a `Uint8ClampedArray`: NaN -> 0, clamp to [0, 255],
 /// round half to even.
-int toUint8Clamped(num value) {
-  if (value.isNaN || value <= 0) {
+///
+/// PORT NOTE: takes a concrete `double` (all the filter arithmetic is in
+/// doubles) so that dart2js emits plain number operations.
+int toUint8Clamped(double value) {
+  // `!(value > 0)` is also true for NaN.
+  if (!(value > 0)) {
     return 0;
   }
   if (value >= 255) {
     return 255;
   }
-  final f = value.floor();
+  // value is in (0, 255): truncation is the floor.
+  final f = value.toInt();
   final diff = value - f;
   if (diff < 0.5) {
     return f;
@@ -104,7 +109,7 @@ int toUint8(num value) {
 /// (out of range writes are ignored).
 void setPixel(List<int> data, int i, num value) {
   if (i >= 0 && i < data.length) {
-    data[i] = toUint8Clamped(value);
+    data[i] = toUint8Clamped(value.toDouble());
   }
 }
 
@@ -114,6 +119,22 @@ void setPixel(List<int> data, int i, num value) {
 /// visible on the `ImageData` like in JS.
 Uint8ClampedList imageDataPixels(web.ImageData imageData) =>
     imageData.data.toDart;
+
+/// PORT NOTE: the pixel buffer of an `ImageData` seen as the JS
+/// `Uint8ClampedArray` it is: `store[i] = value` is the TS `data[i] = value`,
+/// the double is converted by the typed array itself (NaN -> 0, clamp to
+/// [0, 255], round half to even), so the result is the one of the TS by
+/// definition and the hot loops avoid calling [toUint8Clamped] (its Dart
+/// emulation) for every channel.
+extension type ClampedPixelStore._(JSUint8ClampedArray _array)
+    implements JSObject {
+  external void operator []=(int index, double value);
+}
+
+/// [ClampedPixelStore] view of the pixels of [imageData] (the same buffer as
+/// [imageDataPixels]).
+ClampedPixelStore imageDataPixelStore(web.ImageData imageData) =>
+    ClampedPixelStore._(imageData.data);
 
 /// Converts a list of numbers to a JS `Float32Array`, as accepted by the
 /// `uniform*fv` / `uniformMatrix*fv` WebGL calls.

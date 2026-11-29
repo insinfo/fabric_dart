@@ -203,7 +203,7 @@ mixin TextSVGExportMixin on FabricObject {
         fillStyles = styleProps.isNotEmpty ? 'style="$styleProps" ' : '',
         dy = styleDecl['deltaY'],
         dySpan = jsTruthy(dy)
-            ? ' dy="${_str(toFixed(dy as num, numFractionDigit))}" '
+            ? ' dy="${toFixedString(dy as num, numFractionDigit)}" '
             : '',
         angle = charBox.angle,
         renderLeft = charBox.renderLeft,
@@ -214,7 +214,7 @@ mixin TextSVGExportMixin on FabricObject {
       final wBy2 = width / 2;
       if (jsTruthy(angle)) {
         angleAttr =
-            ' rotate="${_str(toFixed(radiansToDegrees(angle!), numFractionDigit))}" ';
+            ' rotate="${toFixedString(radiansToDegrees(angle!), numFractionDigit)}" ';
       }
       final m = createRotateMatrix(
           TComposeMatrixArgs(angle: radiansToDegrees(angle ?? 0)));
@@ -225,7 +225,7 @@ mixin TextSVGExportMixin on FabricObject {
       top = renderPoint.y;
     }
 
-    return '<tspan x="${_str(toFixed(left, numFractionDigit))}" y="${_str(toFixed(top, numFractionDigit))}" $dySpan$angleAttr$fillStyles>${escapeXml(char)}</tspan>';
+    return '<tspan x="${toFixedString(left, numFractionDigit)}" y="${toFixedString(top, numFractionDigit)}" $dySpan$angleAttr$fillStyles>${escapeXml(char)}</tspan>';
   }
 
   void _setSVGTextLineText(
@@ -351,7 +351,7 @@ mixin TextSVGExportMixin on FabricObject {
         isSafeSvgStyleValue(self.textDecorationColor)
             ? ' text-decoration-color: ${escapeXml(self.textDecorationColor!)};'
             : '';
-    return '${super.getSvgStyles(skipShadow)} text-decoration-thickness: ${_str(toFixed((self.textDecorationThickness * getObjectScaling().y) / 10, config.NUM_FRACTION_DIGITS))}%;$objectLevelTextDecorationColor white-space: pre;';
+    return '${super.getSvgStyles(skipShadow)} text-decoration-thickness: ${toFixedString((self.textDecorationThickness * getObjectScaling().y) / 10, config.NUM_FRACTION_DIGITS)}%;$objectLevelTextDecorationColor white-space: pre;';
   }
 
   /// Returns styles-string for svg-export
@@ -411,7 +411,7 @@ mixin TextSVGExportMixin on FabricObject {
           ? 'font-weight: ${escapeXml(_str(safeFontWeight))}; '
           : '',
       textDecoration.isNotEmpty
-          ? 'text-decoration: $textDecoration; text-decoration-thickness: ${_str(toFixed((toDouble(thickness) * getObjectScaling().y) / 10, config.NUM_FRACTION_DIGITS))}%;${jsTruthy(safeDecorationColor) ? ' text-decoration-color: ${escapeXml(_str(safeDecorationColor))};' : ''} '
+          ? 'text-decoration: $textDecoration; text-decoration-thickness: ${toFixedString((toDouble(thickness) * getObjectScaling().y) / 10, config.NUM_FRACTION_DIGITS)}%;${jsTruthy(safeDecorationColor) ? ' text-decoration-color: ${escapeXml(_str(safeDecorationColor))};' : ''} '
           : '',
       jsTruthy(fill) ? colorPropToSVG(FILL, fill) : '',
       useWhiteSpace == true ? 'white-space: pre; ' : '',

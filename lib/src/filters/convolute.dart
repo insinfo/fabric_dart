@@ -2,6 +2,7 @@
 
 import 'dart:js_interop';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
@@ -100,13 +101,19 @@ class Convolute extends BaseFilter {
   void applyTo2d(T2DPipelineState options) {
     final imageData = options.imageData,
         data = imageDataPixels(imageData),
-        weights = matrix,
-        side = jsRound(math.sqrt(weights.length)).toInt(),
+        // PORT NOTE: concrete typed copy of `matrix` (same values) so that the
+        // inner loop indexes it without dynamic dispatch.
+        weights = Float64List.fromList(matrix),
+        weightsLength = weights.length,
+        side = jsRound(math.sqrt(weightsLength)).toInt(),
         halfSide = (side / 2).floor(),
         sw = imageData.width,
         sh = imageData.height,
         output = options.ctx.createImageData(sw.toJS, sh),
         dst = imageDataPixels(output),
+        // PORT NOTE: stores go through the native Uint8ClampedArray
+        // conversion.
+        dstStore = imageDataPixelStore(output),
         // go through the destination image pixels
         alphaFac = opaque ? 1 : 0;
     double r, g, b, a;
@@ -135,7 +142,7 @@ class Convolute extends BaseFilter {
             srcOff = (scy * sw + scx) * 4;
             final wIndex = cy * side + cx;
             // PORT NOTE: out of range weight is `undefined` (NaN) in JS.
-            wt = wIndex < weights.length ? weights[wIndex] : double.nan;
+            wt = wIndex < weightsLength ? weights[wIndex] : double.nan;
 
             r += data[srcOff] * wt;
             g += data[srcOff + 1] * wt;
@@ -146,13 +153,13 @@ class Convolute extends BaseFilter {
             }
           }
         }
-        dst[dstOff] = toUint8Clamped(r);
-        dst[dstOff + 1] = toUint8Clamped(g);
-        dst[dstOff + 2] = toUint8Clamped(b);
+        dstStore[dstOff] = r;
+        dstStore[dstOff + 1] = g;
+        dstStore[dstOff + 2] = b;
         if (alphaFac != 0) {
           dst[dstOff + 3] = data[dstOff + 3];
         } else {
-          dst[dstOff + 3] = toUint8Clamped(a);
+          dstStore[dstOff + 3] = a;
         }
       }
     }

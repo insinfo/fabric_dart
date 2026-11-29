@@ -170,7 +170,7 @@ String createSVGRect(String color, TBBox bbox, [int? precision]) {
   final p = precision ?? config.NUM_FRACTION_DIGITS;
   final svgColor = colorPropToSVG(FILL, color, false);
   final values = [bbox.left, bbox.top, bbox.width, bbox.height]
-      .map((value) => jsNumToString(toFixed(value, p)))
+      .map((value) => toFixedString(value, p))
       .toList();
   return '<rect $svgColor x="${values[0]}" y="${values[1]}" width="${values[2]}" height="${values[3]}"></rect>';
 }

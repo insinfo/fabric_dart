@@ -8,7 +8,6 @@ import '../common_methods.dart';
 import '../config.dart';
 import '../constants.dart';
 import '../parser/attributes.dart';
-import '../parser/js_compat.dart';
 import '../parser/parse_attributes.dart';
 import '../parser/typedefs.dart';
 import '../parser/parse_points_attribute.dart';
@@ -392,7 +391,7 @@ class Polyline extends FabricObject {
     final points = this
         .points
         .map((p) =>
-            '${jsNumToString(toFixed(p.x - diffX, NUM_FRACTION_DIGITS))},${jsNumToString(toFixed(p.y - diffY, NUM_FRACTION_DIGITS))}')
+            '${toFixedString(p.x - diffX, NUM_FRACTION_DIGITS)},${toFixedString(p.y - diffY, NUM_FRACTION_DIGITS)}')
         .join(' ');
 
     return [

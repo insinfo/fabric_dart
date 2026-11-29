@@ -105,7 +105,7 @@ class BlendColor extends BaseFilter {
       final g = data[i + 1];
       final b = data[i + 2];
       // PORT NOTE: `let oR, oG, oB;` -> undefined (NaN -> 0) for unknown modes.
-      num oR = double.nan, oG = double.nan, oB = double.nan;
+      double oR = double.nan, oG = double.nan, oB = double.nan;
       switch (mode) {
         case 'multiply':
           oR = (r * tr) / 255;
@@ -133,14 +133,14 @@ class BlendColor extends BaseFilter {
           oB = b - tb;
           break;
         case 'darken':
-          oR = math.min(r, tr);
-          oG = math.min(g, tg);
-          oB = math.min(b, tb);
+          oR = math.min(r, tr).toDouble();
+          oG = math.min(g, tg).toDouble();
+          oB = math.min(b, tb).toDouble();
           break;
         case 'lighten':
-          oR = math.max(r, tr);
-          oG = math.max(g, tg);
-          oB = math.max(b, tb);
+          oR = math.max(r, tr).toDouble();
+          oG = math.max(g, tg).toDouble();
+          oB = math.max(b, tb).toDouble();
           break;
         case 'overlay':
           oR = tr < 128

@@ -53,11 +53,13 @@ class Brightness extends BaseFilter {
   @override
   void applyTo2d(T2DPipelineState options) {
     final data = imageDataPixels(options.imageData);
+    // PORT NOTE: stores go through the native Uint8ClampedArray conversion.
+    final store = imageDataPixelStore(options.imageData);
     final brightness = jsRound(this.brightness * 255);
     for (var i = 0; i < data.length; i += 4) {
-      data[i] = toUint8Clamped(data[i] + brightness);
-      data[i + 1] = toUint8Clamped(data[i + 1] + brightness);
-      data[i + 2] = toUint8Clamped(data[i + 2] + brightness);
+      store[i] = data[i] + brightness;
+      store[i + 1] = data[i + 1] + brightness;
+      store[i + 2] = data[i + 2] + brightness;
     }
   }
 
