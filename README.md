@@ -106,5 +106,5 @@ ported; see [doc/TEST_PLAN.md](doc/TEST_PLAN.md) and
 
 ## License
 
-MIT, like Fabric.js. The original sources are kept in `referencies/fabric.js`
-for comparison only.
+MIT, like Fabric.js (see [LICENSE](LICENSE)). Bundled third-party ports keep
+their own licenses, listed in the LICENSE file.

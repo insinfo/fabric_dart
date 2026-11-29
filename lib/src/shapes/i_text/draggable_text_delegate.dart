@@ -153,8 +153,8 @@ class DraggableTextDelegate {
     getDocumentFromElement(element)!.body!.appendChild(dragImage);
     // PORT NOTE: package:web types the offset as `int`; TS passes the
     // fractional offset (the browser converts it), so call it untyped.
-    (e.dataTransfer as JSObject?)?.callMethod<JSAny?>('setDragImage'.toJS,
-        dragImage, offset.x.toJS, offset.y.toJS);
+    (e.dataTransfer as JSObject?)?.callMethod<JSAny?>(
+        'setDragImage'.toJS, dragImage, offset.x.toJS, offset.y.toJS);
   }
 
   /// @returns {boolean} determines whether {@link target} should/shouldn't become a drag source

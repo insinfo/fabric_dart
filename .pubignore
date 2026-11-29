@@ -1,0 +1,19 @@
+.dart_tool/
+build/
+pubspec.lock
+.packages
+
+
+# Fontes de referência (fabric.js original) — somente locais, fora do git
+referencies/
+
+# Saída de build da demo
+web/*.js
+web/*.js.deps
+web/*.js.map
+
+# heavy test assets (kept in git for CI, not shipped in the pub archive)
+test/e2e/
+test/fixtures/
+test/visual/
+.github/

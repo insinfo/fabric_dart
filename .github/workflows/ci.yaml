@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Unit specs, extension specs and visual rendering cases (golden PNGs).
+  # Windows runner: the local goldens (test/e2e/**/snapshots_local) were
+  # validated against upstream fabric.js on Windows fonts.
+  browser:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.6.2
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed lib
+      - run: dart analyze --fatal-infos lib test web
+      - run: dart test -p chrome -r expanded
+
+  # Interaction e2e: real mouse/keyboard/touch via puppeteer + local Chrome.
+  e2e:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.6.2
+      - run: dart pub get
+      - run: dart test -p vm test/e2e test/css_tree_shaking_test.dart -r expanded
+        env:
+          CHROME_EXECUTABLE: C:\Program Files\Google\Chrome\Application\chrome.exe
