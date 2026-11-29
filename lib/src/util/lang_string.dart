@@ -56,6 +56,11 @@ JSObject? _getSegmenter() {
 List<String> graphemeSplit(String textstring) {
   final segmenter = _getSegmenter();
   if (segmenter != null) {
+    // PORT NOTE (perf): Latin-1 only strings are split without the
+    // segmenter. In U+0000..U+00FF every code unit is its own extended
+    // grapheme cluster except CR LF (UAX #29 GB3), so the result is the same.
+    final latin1 = _latin1GraphemeSplit(textstring);
+    if (latin1 != null) return latin1;
     final segments =
         segmenter.callMethod<JSObject>('segment'.toJS, textstring.toJS);
     final array = (globalContext['Array'] as JSObject)
@@ -65,6 +70,26 @@ List<String> graphemeSplit(String textstring) {
 
   //Fallback
   return _graphemeSplitImpl(textstring);
+}
+
+/// Grapheme split of a string made only of U+0000..U+00FF code units
+/// (`null` when another code unit is found).
+List<String>? _latin1GraphemeSplit(String textstring) {
+  final length = textstring.length;
+  final graphemes = <String>[];
+  for (var i = 0; i < length; i++) {
+    final code = textstring.codeUnitAt(i);
+    if (code > 0xff) return null;
+    if (code == 0x0d &&
+        i + 1 < length &&
+        textstring.codeUnitAt(i + 1) == 0x0a) {
+      graphemes.add('\r\n');
+      i++;
+    } else {
+      graphemes.add(textstring[i]);
+    }
+  }
+  return graphemes;
 }
 
 List<String> _graphemeSplitImpl(String textstring) {
