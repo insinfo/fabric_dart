@@ -245,7 +245,7 @@ class Path extends FabricObject {
   /// @return the path command's translate transform attribute
   String $getOffsetTransform() {
     final digits = config.NUM_FRACTION_DIGITS;
-    return ' translate(${jsNumToString(toFixed(-pathOffset.x, digits))}, ${jsNumToString(toFixed(-pathOffset.y, digits))})';
+    return ' translate(${toFixedString(-pathOffset.x, digits)}, ${toFixedString(-pathOffset.y, digits)})';
   }
 
   /// Returns svg clipPath representation of an instance

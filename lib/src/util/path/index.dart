@@ -1079,13 +1079,24 @@ TSimplePathData getRegularPolygonPath(int numVertexes, double radius) {
 /// @param {TSimplePathData} pathData fabricJS parsed path commands
 /// @param {number} fractionDigits number of fraction digits to "leave"
 /// @return {String} joined path 'M 0 0 L 20 30'
-String joinPath(TSimplePathData pathData, [int? fractionDigits]) =>
-    pathData.map((segment) {
-      var i = 0;
-      return segment.map((arg) {
-        if (i++ == 0) return jsToString(arg);
-        return fractionDigits == null
-            ? jsToString(arg)
-            : jsNumToString(toFixed(arg as num, fractionDigits));
-      }).join(' ');
-    }).join(' ');
+String joinPath(TSimplePathData pathData, [int? fractionDigits]) {
+  // PORT NOTE: same string as the nested `map`/`join(' ')` of the TS, built
+  // in a single buffer.
+  final buffer = StringBuffer();
+  for (var s = 0; s < pathData.length; s++) {
+    if (s > 0) buffer.write(' ');
+    final segment = pathData[s];
+    for (var i = 0; i < segment.length; i++) {
+      final arg = segment[i];
+      if (i > 0) {
+        buffer.write(' ');
+        if (fractionDigits != null) {
+          buffer.write(toFixedString(arg as num, fractionDigits));
+          continue;
+        }
+      }
+      buffer.write(jsToString(arg));
+    }
+  }
+  return buffer.toString();
+}
